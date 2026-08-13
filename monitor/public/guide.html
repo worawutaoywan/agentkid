@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · สั่ง agent ทำงานบนไฟล์จริง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0e0e10; --panel:#16161a; --elev:#1c1c21; --line:#2a2a31; --text:#f0ebe3;
+      --mute:#8b857b; --soft:#b7b0a4; --accent:#c4a574; --ok:#7dba8a; --hdr:56px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hdr) + 14px)}
+    body{
+      margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--text);
+      background:
+        radial-gradient(900px 420px at 8% -12%,rgba(196,165,116,.11),transparent 55%),
+        radial-gradient(700px 360px at 92% 8%,rgba(125,186,138,.06),transparent 50%),
+        var(--bg);
+      min-height:100dvh;
+    }
+    .topnav{
+      height:var(--hdr);display:flex;align-items:center;gap:8px;padding:0 20px;
+      border-bottom:1px solid var(--line);background:#121214;position:sticky;top:0;z-index:40;
+    }
+    .brand{font-size:14px;font-weight:700;letter-spacing:.04em;margin-right:10px}
+    .nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+    .nav a{
+      text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;
+      padding:7px 12px;border-radius:8px;border:1px solid transparent;background:transparent;
+    }
+    .nav a:hover{color:var(--text);background:rgba(255,255,255,.03)}
+    .nav a.active{color:var(--accent);border-color:rgba(196,165,116,.35);background:rgba(196,165,116,.08)}
+    main.wrap{max-width:1240px;width:100%;margin:0 auto;padding:22px 18px 64px}
+    .hero{margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+    .hero .kicker{color:var(--accent);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+    .hero h1{margin:0 0 12px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.02em;line-height:1.25}
+    .hero p{margin:0;color:var(--soft);font-size:15px;line-height:1.7;max-width:42em}
+    .toc{
+      display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;padding:8px 0;
+      position:sticky;top:var(--hdr);z-index:20;
+      background:linear-gradient(180deg,#0e0e10 72%,rgba(14,14,16,0));
+    }
+    .toc a{
+      text-decoration:none;color:var(--mute);font-size:12px;font-weight:650;
+      padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
+    }
+    .toc a:hover,.toc a.on{color:var(--accent);border-color:rgba(196,165,116,.4);background:rgba(196,165,116,.1)}
+    .section{margin-bottom:28px;scroll-margin-top:calc(var(--hdr) + 48px)}
+    .section > h2{margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+    .section > .lead{margin:0 0 16px;color:var(--mute);font-size:13.5px;line-height:1.55;max-width:48em}
+    .role-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .role{
+      display:block;text-decoration:none;color:inherit;
+      padding:14px 14px 13px;border-radius:12px;border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
+      transition:border-color .15s,background .15s;
+    }
+    .role:hover{border-color:rgba(196,165,116,.45);background:rgba(196,165,116,.07)}
+    .role .who{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+    .role h3{margin:0 0 6px;font-size:14px;font-weight:700;line-height:1.35;color:var(--text)}
+    .role p{margin:0;color:var(--soft);font-size:12.5px;line-height:1.5}
+    .role .go{margin-top:10px;font-size:11px;font-weight:700;color:var(--accent)}
+    .agent-loop{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px;
+    }
+    .agent-loop .step{
+      padding:12px 12px 11px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(0,0,0,.18);min-width:0;
+    }
+    .agent-loop .n{
+      font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;
+      color:var(--accent);letter-spacing:.06em;margin-bottom:6px;
+    }
+    .agent-loop h3{margin:0 0 4px;font-size:13px;font-weight:700}
+    .agent-loop p{margin:0;color:var(--soft);font-size:12px;line-height:1.45}
+    .mission-agent{
+      margin:0;padding:10px 12px;border-radius:9px;border:1px dashed rgba(196,165,116,.35);
+      background:rgba(196,165,116,.06);color:var(--soft);font-size:12.5px;line-height:1.55;
+    }
+    .mission-agent strong{color:var(--text)}
+    .recipe{
+      margin-bottom:14px;padding:0;border-radius:14px;border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
+      overflow:hidden;scroll-margin-top:calc(var(--hdr) + 52px);
+    }
+    .recipe-head{
+      padding:16px 18px 14px;border-bottom:1px solid var(--line);
+      display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+    .recipe-head .who{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);margin:0 0 4px}
+    .recipe-head h3{margin:0;font-size:16px;font-weight:700}
+    .recipe-body{padding:14px 18px 16px;display:grid;gap:12px}
+    .slot{
+      display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start;
+    }
+    .slot .label{
+      font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+      color:var(--mute);padding-top:2px;
+    }
+    .slot .label.before{color:#d4a574}
+    .slot .label.prep{color:#9aa0b4}
+    .slot .label.prompt-l{color:var(--accent)}
+    .slot .label.after{color:var(--ok)}
+    .slot p{margin:0;color:var(--soft);font-size:13px;line-height:1.55}
+    .prompt-wrap{position:relative}
+    .prompt{
+      margin:0;padding:12px 12px 40px;border-radius:9px;border:1px solid var(--line);background:#0b0b0e;
+      font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.55;color:var(--soft);white-space:pre-wrap;
+    }
+    .copy-btn{
+      position:absolute;right:8px;bottom:8px;
+      border:1px solid var(--line);background:var(--elev);color:var(--accent);
+      font-family:inherit;font-size:11px;font-weight:700;
+      padding:5px 10px;border-radius:7px;cursor:pointer;
+    }
+    .copy-btn:hover{border-color:rgba(196,165,116,.45);background:rgba(196,165,116,.1)}
+    .copy-btn.done{color:var(--ok);border-color:rgba(125,186,138,.4)}
+    .recog{display:grid;gap:10px}
+    .recog-item{
+      display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;
+      padding:14px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);
+    }
+    .recog-item .side h4{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+    .recog-item .side p{margin:0;color:var(--soft);font-size:13px;line-height:1.5}
+    .recog-item .arrow{
+      align-self:center;color:var(--accent);font-size:18px;font-weight:700;padding:0 2px;
+    }
+    .recog-item .side.to h4{color:var(--ok)}
+    .recog-item a{color:var(--accent);text-decoration:none;font-weight:650}
+    .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+    .steps li{
+      display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;
+      padding:14px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);
+    }
+    .steps .n{
+      width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+      background:rgba(196,165,116,.14);color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;
+    }
+    .steps h3{margin:2px 0 4px;font-size:14px;font-weight:650}
+    .steps p{margin:0;color:var(--soft);font-size:13px;line-height:1.55}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .panel{
+      padding:16px 16px 14px;border-radius:14px;border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
+    }
+    .panel h3{margin:0 0 8px;font-size:15px;font-weight:700}
+    .panel p,.panel li{color:var(--soft);font-size:13px;line-height:1.55}
+    .panel ul{margin:0;padding-left:1.15em}
+    .panel li{margin:0 0 6px}
+    .panel li:last-child{margin-bottom:0}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .compare .panel h3{display:flex;align-items:center;gap:8px}
+    .dot{width:8px;height:8px;border-radius:99px;background:var(--accent);flex-shrink:0}
+    .dot.ok{background:var(--ok)}
+    .faq{display:grid;gap:10px;margin:0}
+    .faq details{
+      border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);
+      padding:0;overflow:hidden;
+    }
+    .faq summary{
+      cursor:pointer;list-style:none;padding:14px 16px;font-size:14px;font-weight:650;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text);
+    }
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{
+      content:"＋";color:var(--accent);font-weight:700;font-size:14px;flex-shrink:0;
+    }
+    .faq details[open] summary::after{content:"－"}
+    .faq details[open] summary{border-bottom:1px solid var(--line);color:var(--accent)}
+    .faq .ans{padding:12px 16px 14px;color:var(--soft);font-size:13px;line-height:1.6}
+    .faq .ans strong{color:var(--text);font-weight:650}
+    .faq .ans a{color:var(--accent);text-decoration:none}
+    .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .feat{
+      padding:14px 14px 13px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(0,0,0,.16);
+    }
+    .feat .tag{
+      display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--accent);margin-bottom:6px;
+    }
+    .feat h3{margin:0 0 4px;font-size:14px;font-weight:700}
+    .feat p{margin:0;color:var(--soft);font-size:12.5px;line-height:1.5}
+    .cta-bar{
+      margin-top:8px;padding:18px 18px;border-radius:14px;border:1px solid rgba(196,165,116,.35);
+      background:rgba(196,165,116,.08);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    }
+    .cta-bar h2{margin:0 0 4px;font-size:18px}
+    .cta-bar p{margin:0;color:var(--soft);font-size:13px;line-height:1.5}
+    .cta-bar a{
+      text-decoration:none;color:#1a160f;background:var(--accent);border-radius:10px;
+      padding:10px 16px;font-size:13px;font-weight:700;white-space:nowrap;
+    }
+    .foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;line-height:1.55}
+    .foot a{color:var(--accent);text-decoration:none}
+    @media(max-width:1100px){
+      .role-grid{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:960px){
+      .feat-grid,.split,.compare,.agent-loop{grid-template-columns:1fr 1fr}
+      .recog-item{grid-template-columns:1fr;gap:8px}
+      .recog-item .arrow{transform:rotate(90deg);justify-self:center;padding:0}
+    }
+    @media(max-width:720px){
+      main.wrap{padding:18px 14px 48px}
+      .nav a{padding:6px 9px}
+      .role-grid,.agent-loop{grid-template-columns:1fr}
+      .slot{grid-template-columns:1fr;gap:4px}
+    }
+    @media(max-width:420px){
+      .role-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">AGENTKID</div>
+    <nav class="nav">
+      <a href="/">Monitor</a>
+      <a href="/control">Control</a>
+      <a class="active" href="/guide">วิธีใช้</a>
+      <a href="/download">ดาวน์โหลด</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">คู่มือแบบ Agentic</p>
+      <h1>สมมุติว่าคุณมีลูกน้อง AI ในเครื่อง — คุณจะสั่งมันทำงานอะไร?</h1>
+      <p>
+        AGENTKID ไม่ใช่แชทถามตอบอย่างเดียว แต่เป็น <strong style="color:var(--text);font-weight:650">agent บนเดสก์ท็อป</strong>
+        ที่รับเป้าหมายจากคุณ แล้วไปอ่านไฟล์ สำรวจโฟลเดอร์ วางแผน ใช้เครื่องมือ
+        ขออนุมัติเมื่อกระทบระบบ แล้วส่งผลลัพธ์กลับมาเป็นไฟล์จริงในเครื่อง
+        (Windows / Mac / Linux)
+      </p>
+    </section>
+
+    <nav class="toc" aria-label="หัวข้อ" id="toc">
+      <a class="on" href="#agent">agent ทำอะไร</a>
+      <a href="#jobs">สมมุติบทบาท</a>
+      <a href="#recipes">ภารกิจตัวอย่าง</a>
+      <a href="#recognize">เคยทำมือ?</a>
+      <a href="#start">เริ่มใช้</a>
+      <a href="#modes">วางแผน / ลงมือทำ</a>
+      <a href="#files">แนบไฟล์ vs Sources</a>
+      <a href="#ask">ถามบ่อย</a>
+    </nav>
+
+    <section class="section" id="agent">
+      <h2>Agent ทำงานยังไง (ไม่ใช่แค่ตอบข้อความ)</h2>
+      <p class="lead">
+        เวลาคุณสั่งงาน AGENTKID จะวนลูปแบบ agent — ไม่ได้แค่พิมพ์คำตอบแล้วจบ
+      </p>
+      <div class="agent-loop">
+        <div class="step">
+          <div class="n">01</div>
+          <h3>รับเป้าหมาย</h3>
+          <p>คุณบอกผลที่ต้องการ เช่น “จัดโฟลเดอร์นี้” หรือ “สรุปใบเสนอราคาเป็นตาราง”</p>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <h3>สำรวจบริบท</h3>
+          <p>เปิดโฟลเดอร์ อ่านไฟล์ที่เกี่ยวข้อง หรือดู Sources ของแท็บ — หาของจริงในเครื่อง</p>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <h3>ลงมือด้วยเครื่องมือ</h3>
+          <p>ย้ายไฟล์ เขียนรายงาน สร้างกราฟ แก้โค้ด รันคำสั่ง — ขออนุมัติก่อนเมื่อจำเป็น</p>
+        </div>
+        <div class="step">
+          <div class="n">04</div>
+          <h3>ส่งมอบผลลัพธ์</h3>
+          <p>ได้ไฟล์ใหม่ / โฟลเดอร์ที่จัดแล้ว / แพตช์ พร้อมสรุปสั้นๆ ว่าทำอะไรไปบ้าง</p>
+        </div>
+      </div>
+      <p class="lead" style="margin-bottom:0">
+        ความต่างจากแชทเว็บ: agent อยู่กับโฟลเดอร์งานของคุณ ไม่ต้องคัดลอกไฟล์ไปวางแชทแล้วดาวน์โหลดกลับทุกครั้ง
+      </p>
+    </section>
+
+    <section class="section" id="jobs">
+      <h2>สมมุติว่าคุณเป็น… จะสั่ง agent ยังไง</h2>
+      <p class="lead">เลือกบทบาทที่ใกล้คุณ — แต่ละใบคือสถานการณ์สมมุติว่าคนใช้ agent ทำภารกิจอะไรจบได้ในรอบเดียว</p>
+      <div class="role-grid">
+        <a class="role" href="#r-office">
+          <div class="who">สมมุติ · ออฟฟิศ</div>
+          <h3>“โฟลเดอร์นี้รกมาก จัดให้หน่อย”</h3>
+          <p>agent สำรวจไฟล์ → แยกประเภท → ย้าย (หลังอนุมัติ) → สรุปผล</p>
+          <div class="go">ดูภารกิจ →</div>
+        </a>
+        <a class="role" href="#r-sales">
+          <div class="who">สมมุติ · เซลส์ / จัดซื้อ</div>
+          <h3>“เปรียบเทียบใบเสนอราคาให้ที”</h3>
+          <p>agent อ่าน PDF หลายใบ → ทำตาราง → แนะนำตัวเลือก → บันทึกไฟล์</p>
+          <div class="go">ดูภารกิจ →</div>
+        </a>
+        <a class="role" href="#r-data">
+          <div class="who">สมมุติ · บัญชี / วิเคราะห์</div>
+          <h3>“ทำกราฟยอดขายแล้วสรุปภาษาไทย”</h3>
+          <p>agent อ่าน CSV/Excel → หาแนวโน้ม → สร้างรูปกราฟ + ไฟล์สรุป</p>
+          <div class="go">ดูภารกิจ →</div>
+        </a>
+        <a class="role" href="#r-report">
+          <div class="who">สมมุติ · ประชุม / แอดมิน</div>
+          <h3>“ร่างรายงาน 1 หน้าก่อนประชุม”</h3>
+          <p>agent รวมเอกสารอ้างอิง → ร่าง bullet → บันทึกลงโฟลเดอร์งาน</p>
+          <div class="go">ดูภารกิจ →</div>
+        </a>
+        <a class="role" href="#r-code">
+          <div class="who">สมมุติ · เว็บ / โปรแกรม</div>
+          <h3>“สร้างหน้านี้” หรือ “หาว่าทำไมรันไม่ผ่าน”</h3>
+          <p>agent สำรวจโปรเจกต์ → วางแผน → เขียน/แก้ไฟล์ → อธิบายสิ่งที่เปลี่ยน</p>
+          <div class="go">ดูภารกิจ →</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="recipes">
+      <h2>ภารกิจตัวอย่าง — คุณสั่ง · agent ทำ</h2>
+      <p class="lead">แต่ละใบเล่าสถานการณ์สมมุติ ว่า agent จะวนลูปยังไง แล้วมีคำสั่งพร้อมคัดลอกไปวาง</p>
+
+      <article class="recipe" id="r-office">
+        <div class="recipe-head">
+          <div>
+            <p class="who">ภารกิจ · พนักงานออฟฟิศ</p>
+            <h3>สั่ง agent ให้จัดไฟล์ในโฟลเดอร์ที่รก</h3>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="slot">
+            <div class="label before">สถานการณ์</div>
+            <p>คุณเปิด Downloads แล้วเจอไฟล์ปนกันทั้งเอกสาร รูป สเปรดชีต — ไม่อยากลากทีละไฟล์เอง</p>
+          </div>
+          <div class="slot">
+            <div class="label prep">คุณเตรียม</div>
+            <p>ชี้โฟลเดอร์นั้นให้ AGENTKID แล้วใช้โหมด <strong>ลงมือทำ</strong> (agent จะขออนุมัติก่อนย้ายไฟล์)</p>
+          </div>
+          <div class="slot">
+            <div class="label prompt-l">คุณสั่ง</div>
+            <div class="prompt-wrap">
+              <pre class="prompt">จัดเรียงไฟล์ในโฟลเดอร์นี้ตามประเภทไฟล์ (เอกสาร / รูป / สเปรดชีต / อื่นๆ) และเรียงชื่อไฟล์ในแต่ละกลุ่มให้ดูง่าย แล้วสรุปว่าย้ายอะไรไปไหนบ้าง เป็นภาษาไทย</pre>
+              <button type="button" class="copy-btn" data-copy>คัดลอก</button>
+            </div>
+          </div>
+          <p class="mission-agent"><strong>agent จะทำ:</strong> สำรวจรายชื่อไฟล์ → วางแผนกลุ่มโฟลเดอร์ → ขอย้ายไฟล์ → สรุปผลในแชทว่าย้ายอะไรไปไหน</p>
+          <div class="slot">
+            <div class="label after">คุณได้</div>
+            <p>โฟลเดอร์ที่จัดแล้ว + สรุปภาษาไทย — ไม่ต้องทำมือทีละไฟล์</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="recipe" id="r-sales">
+        <div class="recipe-head">
+          <div>
+            <p class="who">ภารกิจ · เซลส์ / จัดซื้อ</p>
+            <h3>สั่ง agent ให้เปรียบเทียบใบเสนอราคาก่อนตัดสินใจ</h3>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="slot">
+            <div class="label before">สถานการณ์</div>
+            <p>มี PDF ใบเสนอราคาหลายไฟล์ คุณไม่อยากเปิดทีละไฟล์แล้วจดราคา/เงื่อนไขลงโน้ตเอง</p>
+          </div>
+          <div class="slot">
+            <div class="label prep">คุณเตรียม</div>
+            <p>รวมไฟล์ไว้ในโฟลเดอร์งานหนึ่งโฟลเดอร์ แล้วเปิดโฟลเดอร์นั้น — หรือลาก PDF ลงช่องพิมพ์เป็นไฟล์แนบรอบนี้</p>
+          </div>
+          <div class="slot">
+            <div class="label prompt-l">คุณสั่ง</div>
+            <div class="prompt-wrap">
+              <pre class="prompt">อ่านไฟล์ใบเสนอราคาในโฟลเดอร์นี้ (หรือไฟล์ที่แนบมา) สรุปเป็นตารางเปรียบเทียบราคา จุดเด่น-จุดด้อย และเงื่อนไขสำคัญ แล้วแนะนำตัวเลือกที่คุ้มที่สุดพร้อมเหตุผลสั้นๆ เป็นภาษาไทย บันทึกตารางลงไฟล์ เปรียบเทียบ.md</pre>
+              <button type="button" class="copy-btn" data-copy>คัดลอก</button>
+            </div>
+          </div>
+          <p class="mission-agent"><strong>agent จะทำ:</strong> เปิด PDF แต่ละใบ → ดึงราคา/เงื่อนไข → สร้างตารางเปรียบเทียบ → เขียนไฟล์ผลลัพธ์ลงโฟลเดอร์งาน</p>
+          <div class="slot">
+            <div class="label after">คุณได้</div>
+            <p>ไฟล์ <code style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--text)">เปรียบเทียบ.md</code> นำไปแปะอีเมลหรือเปิดในที่ประชุมได้ทันที</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="recipe" id="r-data">
+        <div class="recipe-head">
+          <div>
+            <p class="who">ภารกิจ · บัญชี / วิเคราะห์ / รายงานยอด</p>
+            <h3>สั่ง agent ให้เปลี่ยน Excel/CSV เป็นกราฟ + สรุป</h3>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="slot">
+            <div class="label before">สถานการณ์</div>
+            <p>มีไฟล์ยอดขาย คุณต้องการกราฟแนวโน้มและสรุปภาษาไทย โดยไม่อยากทำชาร์ทใน Excel เองทั้งก้อน</p>
+          </div>
+          <div class="slot">
+            <div class="label prep">คุณเตรียม</div>
+            <p>วางไฟล์ข้อมูลในโฟลเดอร์งาน แล้วเปิดโฟลเดอร์นั้นใน AGENTKID</p>
+          </div>
+          <div class="slot">
+            <div class="label prompt-l">คุณสั่ง</div>
+            <div class="prompt-wrap">
+              <pre class="prompt">อ่านไฟล์ยอดขายในโฟลเดอร์นี้ หาแนวโน้มรายเดือนและจุดผิดปกติ สร้างกราฟแนวโน้มเป็นไฟล์ chart.png และสรุปสั้นๆ เป็นภาษาไทยในสรุป.md</pre>
+              <button type="button" class="copy-btn" data-copy>คัดลอก</button>
+            </div>
+          </div>
+          <p class="mission-agent"><strong>agent จะทำ:</strong> อ่านตาราง → วิเคราะห์แนวโน้ม → สร้างไฟล์กราฟ (เช่นผ่านสคริปต์) → เขียนสรุป.md ลงโฟลเดอร์เดิม</p>
+          <div class="slot">
+            <div class="label after">คุณได้</div>
+            <p><code style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--text)">chart.png</code> + <code style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--text)">สรุป.md</code> พร้อมแปะรายงานหรือสไลด์</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="recipe" id="r-report">
+        <div class="recipe-head">
+          <div>
+            <p class="who">ภารกิจ · ประชุม / แอดมิน / หัวหน้าทีม</p>
+            <h3>สั่ง agent ให้ร่างรายงานสถานะจากหลายไฟล์</h3>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="slot">
+            <div class="label before">สถานการณ์</div>
+            <p>พรุ่งนี้มีประชุม คุณมีเอกสารอ้างอิงหลายไฟล์ แต่ยังไม่มีสรุป 1 หน้าสำหรับพูด</p>
+          </div>
+          <div class="slot">
+            <div class="label prep">คุณเตรียม</div>
+            <p>เปิดโฟลเดอร์เอกสาร — หรือลากไฟล์เข้าแผง <strong>แหล่งข้อมูล (Sources)</strong> ของแท็บนั้นให้ agent ใช้อ้างอิงยาวๆ</p>
+          </div>
+          <div class="slot">
+            <div class="label prompt-l">คุณสั่ง</div>
+            <div class="prompt-wrap">
+              <pre class="prompt">ใช้เอกสารในโฟลเดอร์นี้ (หรือใน Sources) ร่างรายงานสรุปสถานะงานเป็นภาษาไทย ความยาวประมาณ 1 หน้า พร้อมหัวข้อและ bullet ที่นำไปใช้ประชุมได้ บันทึกเป็นไฟล์ รายงานสถานะ.md</pre>
+              <button type="button" class="copy-btn" data-copy>คัดลอก</button>
+            </div>
+          </div>
+          <p class="mission-agent"><strong>agent จะทำ:</strong> อ่านเอกสารอ้างอิง → จัดหัวข้อ → ร่าง bullet ที่ประชุมใช้ได้ → บันทึกไฟล์ลงโฟลเดอร์งาน</p>
+          <div class="slot">
+            <div class="label after">คุณได้</div>
+            <p><code style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--text)">รายงานสถานะ.md</code> — แก้ชื่อลูกค้า/ตัวเลขนิดหน่อยแล้วใช้ได้</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="recipe" id="r-code">
+        <div class="recipe-head">
+          <div>
+            <p class="who">ภารกิจ · ทำเว็บ / โปรแกรม</p>
+            <h3>สั่ง agent ให้สร้างหน้า หรือไล่บั๊กทั้งโปรเจกต์</h3>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="slot">
+            <div class="label before">สถานการณ์</div>
+            <p>คุณอยากได้หน้าสรุปยอดขายแบบ HTML หรือโปรเจกต์รันไม่ผ่านแล้วไม่อยากไล่ไฟล์เองทั้งก้อน</p>
+          </div>
+          <div class="slot">
+            <div class="label prep">คุณเตรียม</div>
+            <p>เปิดโฟลเดอร์ว่าง (สร้างใหม่) หรือโฟลเดอร์โปรเจกต์ที่พัง — ถ้ายังไม่แน่ใจให้เริ่มโหมด <strong>วางแผน</strong> ก่อน แล้วค่อย <strong>ลงมือทำ</strong></p>
+          </div>
+          <div class="slot">
+            <div class="label prompt-l">คุณสั่ง</div>
+            <div class="prompt-wrap">
+              <pre class="prompt">สร้างหน้า index.html ภาษาไทย สำหรับแสดงสรุปยอดขาย มีตารางและชาร์ทแท่งแบบ Chart.js อ่านง่ายบนมือถือ บันทึกในโฟลเดอร์นี้
+
+— หรือถ้าโปรเจกต์พัง —
+
+สำรวจโปรเจกต์นี้ หาสาเหตุที่รันไม่ผ่าน แล้วเสนอแพตช์ที่เล็กที่สุด พร้อมอธิบายว่าแก้ตรงไหนทำไม</pre>
+              <button type="button" class="copy-btn" data-copy>คัดลอก</button>
+            </div>
+          </div>
+          <p class="mission-agent"><strong>agent จะทำ:</strong> สำรวจโครงสร้างโปรเจกต์ → วางแผนแก้/สร้าง → เขียนหรือแก้ไฟล์ → อธิบายสิ่งที่เปลี่ยน แล้วขออนุมัติเมื่อรันคำสั่ง</p>
+          <div class="slot">
+            <div class="label after">คุณได้</div>
+            <p>หน้าเว็บในโฟลเดอร์ หรือแพตช์เล็กๆ พร้อมเหตุผล — ไม่ต้องไล่ทุกไฟล์เอง</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="recognize">
+      <h2>ถ้าเคยทำมือแบบนี้… สั่ง agent แทนได้</h2>
+      <p class="lead">จุดที่คุณเคยทำซ้ำด้วยมือ หรือส่งไฟล์ไปแชทเว็บ มักเป็นภารกิจแรกที่ agent ช่วยจบได้เร็ว</p>
+      <div class="recog">
+        <div class="recog-item">
+          <div class="side">
+            <h4>เคยทำมือ</h4>
+            <p>ส่ง PDF/Excel ไปแชทเว็บ แล้วดาวน์โหลดผลกลับมาวางโฟลเดอร์เดิม</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="side to">
+            <h4>สั่ง agent</h4>
+            <p>เปิดโฟลเดอร์นั้น แล้วให้ agent สรุป/แปลงไฟล์ลงที่เดิม — ดู <a href="#r-sales">ภารกิจใบเสนอราคา</a> หรือ <a href="#r-data">ภารกิจยอดขาย</a></p>
+          </div>
+        </div>
+        <div class="recog-item">
+          <div class="side">
+            <h4>เคยทำมือ</h4>
+            <p>ตั้งชื่อไฟล์ทีละไฟล์ หรือแยกโฟลเดอร์ใน Downloads ด้วยมือ</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="side to">
+            <h4>สั่ง agent</h4>
+            <p>ชี้โฟลเดอร์นั้น แล้วใช้ <a href="#r-office">ภารกิจจัดไฟล์</a> — อนุมัติตอน agent ขอย้ายไฟล์</p>
+          </div>
+        </div>
+        <div class="recog-item">
+          <div class="side">
+            <h4>เคยทำมือ</h4>
+            <p>คัดลอกตัวเลขจาก Excel ไปทำชาร์ท หรือพิมพ์สรุปก่อนประชุมเอง</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="side to">
+            <h4>สั่ง agent</h4>
+            <p>ให้สร้างกราฟ + สรุป หรือร่างรายงาน 1 หน้า — ดู <a href="#r-data">ภารกิจข้อมูล</a> / <a href="#r-report">ภารกิจรายงาน</a></p>
+          </div>
+        </div>
+        <div class="recog-item">
+          <div class="side">
+            <h4>เคยทำมือ</h4>
+            <p>เปิดหลายไฟล์ไล่ bug / แก้ HTML ทีละจุดโดยไม่มีบริบททั้งโปรเจกต์</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="side to">
+            <h4>สั่ง agent</h4>
+            <p>เปิดโฟลเดอร์โปรเจกต์ทั้งก้อน แล้วใช้ <a href="#r-code">ภารกิจเว็บ/โค้ด</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <h2>เริ่มใช้ — ให้ agent ทำงานรอบแรก</h2>
+      <p class="lead">เป้าหมายคือจบภารกิจเดียวให้สำเร็จ ไม่ต้องอ่านทุกหัวข้อก่อน</p>
+      <ol class="steps">
+        <li>
+          <span class="n">1</span>
+          <div>
+            <h3>เลือกโฟลเดอร์งานให้ agent</h3>
+            <p>คลิกชื่อโฟลเดอร์มุมบน — นี่คือ “พื้นที่ทำงาน” ที่ agent จะสำรวจและลงมือ</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <div>
+            <h3>เลือกโมเดล</h3>
+            <p>เปิดตั้งค่า (ไอคอนเฟือง) เลือกโมเดล — แต่ละแท็บใช้คนละโมเดลได้ เหมือนแยก agent คนละตัว</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <div>
+            <h3>วางเป้าหมายจากภารกิจด้านบน</h3>
+            <p>กด <strong>คัดลอก</strong> จากภารกิจที่ตรงบทบาทคุณ วางในช่องพิมพ์ แก้ชื่อไฟล์ให้ตรงของจริง แล้วกด Enter</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">4</span>
+          <div>
+            <h3>อนุมัติเมื่อ agent ขอใช้เครื่องมือ</h3>
+            <p>กด <strong>อนุมัติ</strong> / <strong>อนุมัติทั้งหมด</strong> เมื่อถูกถาม — หรือเปิด “อนุญาตเครื่องมืออัตโนมัติ” เมื่อไว้ใจโฟลเดอร์นั้นแล้ว</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="modes">
+      <h2>โหมดที่ควบคุมพฤติกรรมของ agent</h2>
+      <p class="lead">สลับด้วยปุ่มด้านบน หรือกด Tab ในช่องพิมพ์ — เลือกตามว่าอยากให้ agent คิดก่อน หรือลงมือเลย</p>
+      <div class="compare">
+        <div class="panel">
+          <h3><span class="dot"></span> วางแผน (Plan)</h3>
+          <ul>
+            <li>agent สำรวจและเสนอขั้นตอนก่อน</li>
+            <li>เหมาะตอนเป้าหมายยังคลุมเครือ</li>
+            <li>ยังไม่รีบแก้ไฟล์จำนวนมาก</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3><span class="dot ok"></span> ลงมือทำ (Act)</h3>
+          <ul>
+            <li>agent ใช้เครื่องมือเพื่อให้จบภารกิจ</li>
+            <li>เหมาะตอนวางคำสั่งจากภารกิจด้านบนแล้ว</li>
+            <li>ใช้กับโฟลเดอร์ที่ไว้ใจได้</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="files">
+      <h2>ให้ agent เห็นไฟล์ยังไง</h2>
+      <p class="lead">สองช่องทาง — เลือกตามว่าเป็นบริบทชั่วคราว หรือความรู้ของแท็บนั้น</p>
+      <div class="split">
+        <div class="panel">
+          <h3>แนบกับคำถาม (รอบนี้)</h3>
+          <ul>
+            <li>วางรูป / ลากไฟล์ลงช่องพิมพ์</li>
+            <li>agent ใช้เฉพาะรอบที่ส่ง — ไม่เก็บถาวร</li>
+            <li>เหมาะกับสกรีนช็อต ใบเสนอราคาที่ถามครั้งเดียว</li>
+            <li>คลิกรูปในแชทเพื่อขยายดู</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Sources (ความรู้ของแท็บ)</h3>
+          <ul>
+            <li>ลากเข้าแผง <strong>แหล่งข้อมูล</strong> ด้านขวาเอง</li>
+            <li>ผูกกับแท็บนั้น — แท็บอื่นไม่เห็น</li>
+            <li>เหมาะกับคู่มือ / สเปก / โฟลเดอร์อ้างอิงระยะยาว</li>
+            <li>agent จะรู้ path แล้วไปเปิดเมื่อเกี่ยว</li>
+          </ul>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:14px;margin-bottom:0">
+        เคล็ดลับ: งานครั้งเดียว → แนบกับคำถาม · งานต่อเนื่องในแท็บเดิม → ใส่ Sources · หลายลูกค้า → แยกแท็บ (แยก agent)
+      </p>
+    </section>
+
+    <section class="section" id="ask">
+      <h2>ถามบ่อยแบบ agentic</h2>
+      <p class="lead">ยังไม่แน่ใจจะสั่ง agent ยังไง — อ่านตรงนี้แล้วกลับไป <a href="#jobs" style="color:var(--accent);text-decoration:none;font-weight:650">สมมุติบทบาท</a></p>
+      <div class="faq">
+        <details open>
+          <summary>ยังนึกไม่ออกว่าจะสั่ง agent ทำอะไรดี?</summary>
+          <div class="ans">
+            <strong>เริ่มจากงานที่คุณทำมือซ้ำอยู่แล้วสัปดาห์นี้</strong> —
+            โฟลเดอร์รก, ใบเสนอราคา, ยอดขาย, รายงานก่อนประชุม, หรือโปรเจกต์ที่พัง
+            เลือกบทบาทใน <a href="#jobs">สมมุติบทบาท</a> แล้วคัดลอกคำสั่งไปวาง
+            ให้ agent รับเป้าหมายแทนการคิด use case ใหม่ทั้งก้อน
+          </div>
+        </details>
+        <details>
+          <summary>agent วิเคราะห์เอกสาร/ข้อมูลให้ได้ไหม?</summary>
+          <div class="ans">
+            <strong>ได้</strong> — ชี้โฟลเดอร์หรือแนบไฟล์ แล้วใช้ภารกิจ
+            <a href="#r-sales">ใบเสนอราคา</a> /
+            <a href="#r-data">ยอดขาย</a> /
+            <a href="#r-report">รายงาน</a>
+            agent จะอ่านของจริงในเครื่อง แล้วเขียนผลลงโฟลเดอร์ให้
+          </div>
+        </details>
+        <details>
+          <summary>สั่งให้สร้างหน้าเว็บ เขียนโค้ด หรือออกกราฟได้ไหม?</summary>
+          <div class="ans">
+            <strong>ได้ ในฐานะผลลัพธ์ของภารกิจ</strong> — ไม่มีปุ่ม “สร้างชาร์ท” ในแอปเอง
+            แต่คุณสั่งเป้าหมาย แล้วให้ agent สร้างไฟล์
+            <code style="font-family:IBM Plex Mono,monospace;font-size:12px">.html</code>,
+            <code style="font-family:IBM Plex Mono,monospace;font-size:12px">.png</code>,
+            สคริปต์ หรือแพตช์ได้ ดู <a href="#r-code">ภารกิจเว็บ/โค้ด</a> และ <a href="#r-data">ภารกิจข้อมูล</a>
+          </div>
+        </details>
+        <details>
+          <summary>ต่างจากแชทเว็บยังไง?</summary>
+          <div class="ans">
+            <strong>แชทเว็บตอบข้อความ · AGENTKID เป็น agent ที่ลงมือในโฟลเดอร์คุณ</strong> —
+            สำรวจไฟล์ ใช้เครื่องมือ ขออนุมัติ แล้วส่งมอบไฟล์ผลลัพธ์
+            ไม่ต้องคัดลอกไป-กลับทุกครั้ง
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="more">
+      <h2>หลังภารกิจแรกสำเร็จ — ยังสั่ง agent แบบไหนได้อีก</h2>
+      <p class="lead">คิดเป็นเป้าหมายที่มอบให้ agent ไม่ใช่รายการฟีเจอร์</p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="tag">เอกสาร</div>
+          <h3>“อ่านชุดนี้แล้วสรุปให้”</h3>
+          <p>PDF, Word, Excel, รูป, ลิงก์เว็บ → Markdown / ตาราง / รายงานในโฟลเดอร์งาน</p>
+        </div>
+        <div class="feat">
+          <div class="tag">เขียนงาน</div>
+          <h3>“ร่างตามแม่แบบนี้”</h3>
+          <p>อีเมล รายงาน สคริปต์ — agent เขียนหรือแก้ไฟล์ที่มีอยู่ตามเป้าหมาย</p>
+        </div>
+        <div class="feat">
+          <div class="tag">เว็บ</div>
+          <h3>“เปิดหน้านี้แล้วเก็บประเด็น”</h3>
+          <p>agent ใช้เบราว์เซอร์ (หลังอนุมัติ) เพื่อดึงเนื้อหา แล้วสรุปหรือเปรียบเทียบ</p>
+        </div>
+        <div class="feat">
+          <div class="tag">หลายงาน</div>
+          <h3>“แยก agent ตามลูกค้า”</h3>
+          <p>แต่ละแท็บมีโฟลเดอร์ / โมเดล / Sources ของตัวเอง — งานไม่ปนกัน</p>
+        </div>
+        <div class="feat">
+          <div class="tag">Companion</div>
+          <h3>“สั่งงานสั้นๆ จากข้างจอ”</h3>
+          <p>สลับหน้าต่างลอย สั่ง agent รอบสั้นโดยไม่เปิดหน้าต่างใหญ่ตลอด</p>
+        </div>
+        <div class="feat">
+          <div class="tag">ควบคุมได้</div>
+          <h3>“ถามก่อนลงมือ”</h3>
+          <p>โหมดปกติ agent ขออนุมัติก่อนใช้เครื่องมือ — เปิดอัตโนมัติได้เมื่อไว้ใจโฟลเดอร์นั้น</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-bar">
+      <div>
+        <h2>พร้อมมอบภารกิจแรกให้ agent แล้ว?</h2>
+        <p>ดาวน์โหลดตัวติดตั้ง แล้วเปิดโฟลเดอร์ของบทบาทที่เลือกไว้ด้านบน</p>
+      </div>
+      <a href="/download">ไปหน้าดาวน์โหลด</a>
+    </div>
+
+    <p class="foot">
+      AGENTKID · คู่มือผู้ใช้ ·
+      <a href="/download">ดาวน์โหลด</a> ·
+      <a href="/">Monitor</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const links = [...document.querySelectorAll('#toc a')]
+      const ids = links.map((a) => a.getAttribute('href').slice(1))
+      function setOn(id) {
+        links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id))
+      }
+      links.forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const id = a.getAttribute('href').slice(1)
+          const el = document.getElementById(id)
+          if (!el) return
+          e.preventDefault()
+          setOn(id)
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          history.replaceState(null, '', '#' + id)
+        })
+      })
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+          if (visible?.target?.id) setOn(visible.target.id)
+        },
+        { rootMargin: '-20% 0px -60% 0px', threshold: [0.15, 0.4, 0.7] }
+      )
+      ids.forEach((id) => {
+        const el = document.getElementById(id)
+        if (el) observer.observe(el)
+      })
+
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const wrap = btn.closest('.prompt-wrap')
+          const text = wrap?.querySelector('.prompt')?.textContent?.trim() || ''
+          if (!text) return
+          try {
+            await navigator.clipboard.writeText(text)
+            const prev = btn.textContent
+            btn.textContent = 'คัดลอกแล้ว'
+            btn.classList.add('done')
+            setTimeout(() => {
+              btn.textContent = prev
+              btn.classList.remove('done')
+            }, 1600)
+          } catch (_) {
+            btn.textContent = 'คัดลอกไม่สำเร็จ'
+            setTimeout(() => { btn.textContent = 'คัดลอก' }, 1600)
+          }
+        })
+      })
+    })()
+  </script>
+</body>
+</html>

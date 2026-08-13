@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Worksheet ss:Name="รายการ">
+  <Table>
+   <Row><Cell><Data ss:Type="String">รายการ</Data></Cell><Cell><Data ss:Type="String">จำนวนเงิน</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">รับจาก ดว.</Data></Cell><Cell><Data ss:Type="Number">9000</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">จ่าย ค่าห้องชุด</Data></Cell><Cell><Data ss:Type="Number">6000</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">กระเช้า + โบว์</Data></Cell><Cell><Data ss:Type="Number">270</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">น้ำแข็ง</Data></Cell><Cell><Data ss:Type="Number">1500</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">(อ่านไม่ชัด) โดนโดน…?</Data></Cell><Cell><Data ss:Type="Number">200</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">ค่า… (อ่านไม่ชัด)</Data></Cell><Cell><Data ss:Type="Number">60</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">ค่าแอมป์ + จู</Data></Cell><Cell><Data ss:Type="Number">500</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">เบรก น้ำโดนโด + ขนม</Data></Cell><Cell><Data ss:Type="Number">430</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">ค่าอาหารโต๊ะจีน (VIP)</Data></Cell><Cell><Data ss:Type="Number">3900</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">รวม (ตามที่เขียนไว้)</Data></Cell><Cell><Data ss:Type="Number">12860</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">สำรองจ่าย (ผักต้อย)</Data></Cell><Cell><Data ss:Type="Number">-3860</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">สำรองจ่าย ค่าเงิน… 3x300</Data></Cell><Cell><Data ss:Type="Number">-900</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">รวมสำรองจ่าย</Data></Cell><Cell><Data ss:Type="Number">-4760</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">ส่วนลด แอม (อีก 225 + จู 43 + …)</Data></Cell><Cell><Data ss:Type="Number">122</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">คงเหลือ (ตามที่เขียนไว้)</Data></Cell><Cell><Data ss:Type="Number">4638</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">จู สำรองจ่าย ค่าเงิน…</Data></Cell><Cell><Data ss:Type="Number">900</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">ป๋อน สำรองจ่าย ค่าพ VIP + นม.</Data></Cell><Cell><Data ss:Type="Number">3738</Data></Cell></Row>
+   <Row><Cell><Data ss:Type="String">สรุปท้าย</Data></Cell><Cell><Data ss:Type="Number">4638</Data></Cell></Row>
+  </Table>
+ </Worksheet>
+</Workbook>

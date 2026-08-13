@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- AGENTKID — low-poly fox mark, gold on charcoal -->
+  <rect width="1024" height="1024" rx="224" fill="#111111"/>
+  <g fill="#c4a574" transform="translate(512 540)">
+    <!-- ears -->
+    <polygon points="-210,-210 -70,-40 -170,20"/>
+    <polygon points="210,-210 70,-40 170,20"/>
+    <!-- head -->
+    <polygon points="-190,10 -120,-90 0,-120 120,-90 190,10 140,130 0,190 -140,130"/>
+    <!-- snout -->
+    <polygon points="-70,90 0,40 70,90 0,150"/>
+  </g>
+  <!-- eyes (cutouts) -->
+  <g fill="#111111" transform="translate(512 540)">
+    <polygon points="-78,10 -48,-18 -18,10 -48,38"/>
+    <polygon points="78,10 48,-18 18,10 48,38"/>
+  </g>
+</svg>

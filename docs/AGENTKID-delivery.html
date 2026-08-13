@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เอกสารคุณลักษณะและการส่งมอบ · ๔.๗ ระบบผู้ช่วยอัจฉริยะ · AGENTKID</title>
+  <style>
+    :root {
+      --ink: #141416;
+      --mute: #5c5c64;
+      --line: #e4e4e8;
+      --paper: #f7f6f3;
+      --card: #ffffff;
+      --accent: #9a7b4a;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Sarabun", "Thonburi", "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 28px 80px;
+    }
+
+    .cover {
+      background: #121214;
+      color: #f2f0ea;
+      border-radius: 18px;
+      padding: 48px 40px;
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -40% auto;
+      width: 280px;
+      height: 280px;
+      border: 1px solid rgba(196, 165, 116, 0.18);
+      border-radius: 40px;
+      transform: rotate(18deg);
+    }
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c4a574;
+      margin: 0 0 18px;
+    }
+    .cover h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      line-height: 1.35;
+      max-width: 18em;
+    }
+    .cover .product {
+      margin: 22px 0 0;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      color: #f2f0ea;
+    }
+    .cover .tagline {
+      margin: 10px 0 0;
+      color: #c4a574;
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 34em;
+    }
+    .cover .meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #b8b4aa;
+    }
+    .cover .meta span {
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    h2 {
+      margin: 40px 0 14px;
+      font-size: 19px;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 15px;
+    }
+    h4 {
+      margin: 16px 0 6px;
+      font-size: 14px;
+      color: #2a2a30;
+    }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--mute); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card strong.block {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .cover { padding: 32px 22px; }
+      .cover h1 { font-size: 22px; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13.5px;
+      margin: 0 0 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: #efeee9;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: #3a3a40;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num { width: 3.2em; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+    code, .path {
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      font-size: 12.5px;
+      background: #efece6;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    pre {
+      background: #161618;
+      color: #e8e4dc;
+      border-radius: 12px;
+      padding: 16px 18px;
+      overflow: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    }
+
+    .req-block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 0 0 14px;
+    }
+    .req-id {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .req-title {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 8px;
+    }
+    .req-block p { margin: 0; color: var(--mute); font-size: 14px; }
+    .req-block ul {
+      margin: 10px 0 0;
+      padding-left: 1.25em;
+      color: var(--mute);
+      font-size: 14px;
+    }
+    .req-block li { margin: 4px 0; }
+
+    .source-box {
+      background: #161618;
+      color: #e8e4dc;
+      border-radius: 14px;
+      padding: 20px 22px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      margin: 0 0 18px;
+    }
+    .source-box .caption {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c4a574;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .toc a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .toc a:hover { border-bottom-color: var(--accent); color: #6e552e; }
+    .toc ol { margin: 0; padding-left: 1.2em; color: var(--mute); }
+    .toc li { margin: 4px 0; }
+
+    .remark {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      color: var(--mute);
+      margin: 14px 0;
+    }
+    .remark .caption {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    footer.doc-foot {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--mute);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      body { background: white; }
+      .page { padding: 0; max-width: none; }
+      .cover { break-inside: avoid; border-radius: 0; }
+      .card, table, pre, .req-block, .remark, .source-box { break-inside: avoid; }
+      a { text-decoration: none; color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <p class="cover-kicker">เอกสารคุณลักษณะและการส่งมอบ</p>
+      <h1>๔.๗ ระบบผู้ช่วยอัจฉริยะ</h1>
+      <p class="product">AGENTKID</p>
+      <p class="tagline">เอเจนต์ AI บนเดสก์ท็อป สำหรับทำงานและเขียนโปรแกรม — ส่งมอบเป็นชุดติดตั้งพร้อมใช้งาน</p>
+      <div class="meta">
+        <span>ข้อกำหนดคุณลักษณะ</span>
+        <span>เอกสารส่งมอบผลิตภัณฑ์</span>
+        <span>เวอร์ชันซอฟต์แวร์ 0.1.0</span>
+        <span>วันที่เอกสาร 7 สิงหาคม 2569</span>
+      </div>
+    </header>
+
+    <section class="card toc">
+      <strong class="block">สารบัญ</strong>
+      <ol>
+        <li><a href="#ref">ข้อความข้อกำหนดต้นทาง</a></li>
+        <li><a href="#purpose">วัตถุประสงค์</a></li>
+        <li><a href="#scope">ขอบเขตของระบบ</a></li>
+        <li><a href="#users">กลุ่มผู้ใช้งานและสิทธิ์</a></li>
+        <li><a href="#functional">คุณลักษณะด้านการทำงาน</a></li>
+        <li><a href="#multistep">การดำเนินงานแบบหลายขั้นตอนและการเรียกใช้ฟังก์ชัน</a></li>
+        <li><a href="#integration">การเชื่อมต่อระบบภายใต้สิทธิ์ที่กำหนด</a></li>
+        <li><a href="#audit">การบันทึกประวัติและการตรวจสอบย้อนหลัง</a></li>
+        <li><a href="#capacity">ปริมาณการใช้งานตลอดระยะเวลาสัญญา</a></li>
+        <li><a href="#architecture">องค์ประกอบของระบบที่จัดหา</a></li>
+        <li><a href="#env">สิ่งที่ส่งมอบและการติดตั้ง</a></li>
+        <li><a href="#matrix">ตารางสรุปความสอดคล้องกับข้อ ๔.๗</a></li>
+      </ol>
+    </section>
+
+    <h2 id="ref">1. ข้อความข้อกำหนดต้นทาง</h2>
+    <div class="source-box">
+      <span class="caption">๔.๗ ระบบผู้ช่วยอัจฉริยะ</span>
+      จัดหาและให้บริการระบบผู้ช่วยอัจฉริยะสำหรับให้ผู้ใช้งานสอบถามข้อมูลด้วยภาษาธรรมชาติ
+      วิเคราะห์และสรุปเหตุการณ์ เสนอแนวทางแก้ไข จัดทำรายงาน และดำเนินงานกับระบบที่เชื่อมต่อได้ตามสิทธิ์ที่กำหนด
+      พร้อมบันทึกประวัติการทำงานเพื่อตรวจสอบย้อนหลัง โดยสามารถดำเนินงานแบบหลายขั้นตอน (Multi-step Task Execution)
+      และเรียกใช้ฟังก์ชันของระบบหลายรายการภายใต้คำสั่งเดียว ทั้งนี้ ต้องมีปริมาณการใช้งานเพียงพอตลอดระยะเวลาสัญญา
+      โดยไม่มีค่าใช้จ่ายเพิ่มเติม
+    </div>
+
+    <h2 id="purpose">2. วัตถุประสงค์</h2>
+    <p class="lead">
+      เพื่อกำหนดคุณลักษณะของระบบผู้ช่วยอัจฉริยะที่จัดหาและให้บริการภายใต้ข้อ ๔.๗
+      ให้สามารถสนับสนุนการปฏิบัติงานด้วยภาษาธรรมชาติ การวิเคราะห์ การจัดทำรายงาน
+      การดำเนินงานกับระบบที่เชื่อมต่อภายใต้สิทธิ์ที่กำหนด การดำเนินงานหลายขั้นตอน
+      การเรียกใช้ฟังก์ชันหลายรายการภายใต้คำสั่งเดียว และการบันทึกประวัติเพื่อการตรวจสอบย้อนหลัง
+      โดยมีปริมาณการใช้งานเพียงพอตลอดระยะเวลาสัญญาโดยไม่มีค่าใช้จ่ายเพิ่มเติม
+    </p>
+
+    <h2 id="scope">3. ขอบเขตของระบบ</h2>
+    <div class="grid">
+      <div class="card">
+        <strong class="block">อยู่ในขอบเขตการส่งมอบ</strong>
+        <p style="margin:0;color:var(--mute);font-size:13.5px;">
+          ชุดติดตั้งแอปพลิเคชัน AGENTKID สำหรับเครื่องเดสก์ท็อป การควบคุมเซสชัน การทำงานหลายแท็บ
+          แผงตั้งค่าโมเดล คลังประวัติเซสชัน ไฟล์อ้างอิง (Sources)
+          การเชื่อมต่อเครื่องมือภายใต้สิทธิ์ที่กำหนด และการให้บริการใช้งานตามปริมาณที่เพียงพอตลอดสัญญา
+        </p>
+      </div>
+      <div class="card">
+        <strong class="block">นอกขอบเขตชุดติดตั้งแอป</strong>
+        <p style="margin:0;color:var(--mute);font-size:13.5px;">
+          บริการประมวลผลโมเดลภายนอกตามที่หน่วยงานกำหนด รวมถึงโครงสร้างพื้นฐานเครือข่ายหรือระบบปลายทาง
+          ที่อยู่นอกชุดส่งมอบของแอปพลิเคชัน AGENTKID
+          ส่วน Claude Code CLI เป็น Runtime ที่จำเป็น และติดตั้งผ่านแอปหรือตามขั้นตอนที่จัดให้ได้
+        </p>
+      </div>
+    </div>
+    <p>
+      ระบบที่จัดหาใช้ชื่อผลิตภัณฑ์ <strong>AGENTKID</strong>
+      ตัวระบุแอปพลิเคชัน <code>com.worawutaoywan.agentkid</code>
+      โดยเป็นแอปเดสก์ท็อปที่ครอบ Claude Code CLI ทำหน้าที่ควบคุมเซสชัน ส่วนติดต่อผู้ใช้
+      และการตั้งค่าผู้ให้บริการ AI ตามที่องค์กรกำหนด
+    </p>
+
+    <h2 id="users">4. กลุ่มผู้ใช้งานและสิทธิ์</h2>
+    <table>
+      <thead>
+        <tr><th>กลุ่มผู้ใช้</th><th>บทบาทด้านการใช้งาน</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ผู้ปฏิบัติงาน / ทีมปฏิบัติการ</td>
+          <td>สอบถามข้อมูล วิเคราะห์สถานการณ์ สรุปเหตุการณ์ และจัดทำรายงานสนับสนุนการตัดสินใจบนโฟลเดอร์งานจริง</td>
+        </tr>
+        <tr>
+          <td>เจ้าหน้าที่ความมั่นคงปลอดภัยไซเบอร์</td>
+          <td>วิเคราะห์เหตุการณ์ด้านความมั่นคง เสนอแนวทางแก้ไข และดำเนินงานกับระบบที่ได้รับอนุญาต</td>
+        </tr>
+        <tr>
+          <td>ผู้ดูแลระบบ / เจ้าหน้าที่เทคนิค</td>
+          <td>กำหนดพื้นที่ทำงาน ผู้ให้บริการ AI โมเดล การตั้งค่าสิทธิ์เซสชัน และการเชื่อมต่อเครื่องมือภายใต้สิทธิ์ที่ได้รับมอบหมาย</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="remark">
+      <span class="caption">หลักการด้านสิทธิ์</span>
+      การดำเนินงานกับระบบที่เชื่อมต่อต้องอยู่ภายใต้สิทธิ์ที่กำหนดไว้ล่วงหน้าเท่านั้น
+      ระบบต้องไม่ดำเนินการเกินขอบเขตสิทธิ์ที่ผู้ใช้หรือนโยบายองค์กรอนุญาต
+    </div>
+
+    <h2 id="functional">5. คุณลักษณะด้านการทำงาน</h2>
+
+    <div class="req-block" id="r-nl">
+      <div class="req-id">ข้อกำหนด ๔.๗-๑</div>
+      <p class="req-title">การสอบถามข้อมูลด้วยภาษาธรรมชาติ</p>
+      <p>
+        ระบบต้องรองรับการโต้ตอบของผู้ใช้งานด้วยภาษาธรรมชาติผ่านหน้าต่างเทอร์มินัลแบบบูรณาการ
+        เพื่อสอบถามข้อมูลที่เกี่ยวข้องกับพื้นที่ทำงานและบริบทปฏิบัติการที่กำหนด
+      </p>
+      <ul>
+        <li>รองรับการสนทนาต่อเนื่องภายในเซสชัน</li>
+        <li>รองรับการกำหนดพื้นที่ทำงาน (Workspace) ก่อนเริ่มใช้งาน</li>
+        <li>รองรับการทำงานหลายแท็บ เพื่อแยกบริบทงานที่แตกต่างกัน</li>
+      </ul>
+    </div>
+
+    <div class="req-block" id="r-analyze">
+      <div class="req-id">ข้อกำหนด ๔.๗-๒</div>
+      <p class="req-title">การวิเคราะห์และสรุปเหตุการณ์</p>
+      <p>
+        ระบบต้องสามารถวิเคราะห์ข้อมูลหรือเหตุการณ์ตามคำสั่งของผู้ใช้ และจัดทำสรุปสาระสำคัญ
+        เพื่อสนับสนุนการทำความเข้าใจสถานการณ์และการสื่อสารภายในหน่วยงาน
+      </p>
+      <ul>
+        <li>สรุปประเด็นหลักจากข้อมูลหรือบันทึกที่เกี่ยวข้อง</li>
+        <li>แยกแยะข้อเท็จจริง ข้อสันนิษฐาน และประเด็นที่ต้องติดตามเพิ่มเติมเมื่อข้อมูลไม่ครบถ้วน</li>
+      </ul>
+    </div>
+
+    <div class="req-block" id="r-remediate">
+      <div class="req-id">ข้อกำหนด ๔.๗-๓</div>
+      <p class="req-title">การเสนอแนวทางแก้ไข</p>
+      <p>
+        ระบบต้องสามารถเสนอแนวทางแก้ไขหรือลำดับการดำเนินการที่เหมาะสมกับบริบทของเหตุการณ์
+        โดยคำนึงถึงข้อจำกัดด้านสิทธิ์ ความเสี่ยง และสภาพแวดล้อมปฏิบัติการ
+      </p>
+    </div>
+
+    <div class="req-block" id="r-report">
+      <div class="req-id">ข้อกำหนด ๔.๗-๔</div>
+      <p class="req-title">การจัดทำรายงาน</p>
+      <p>
+        ระบบต้องรองรับการจัดทำรายงานหรือเอกสารสรุปตามคำสั่งของผู้ใช้
+        เพื่อใช้ในการบันทึก ติดตาม หรือนำเสนอผลการวิเคราะห์
+      </p>
+      <ul>
+        <li>จัดทำเนื้อหารายงานในรูปแบบข้อความที่นำไปใช้ต่อได้</li>
+        <li>รองรับการแนบหรือแสดงภาพประกอบในเซสชันเมื่อมีการใช้งานเครื่องมือแสดงภาพ</li>
+      </ul>
+    </div>
+
+    <h2 id="multistep">6. การดำเนินงานแบบหลายขั้นตอนและการเรียกใช้ฟังก์ชัน</h2>
+
+    <div class="req-block" id="r-multistep">
+      <div class="req-id">ข้อกำหนด ๔.๗-๕</div>
+      <p class="req-title">การดำเนินงานแบบหลายขั้นตอน (Multi-step Task Execution)</p>
+      <p>
+        ระบบต้องสามารถวางแผนและดำเนินการภารกิจที่ประกอบด้วยหลายขั้นตอนภายใต้คำสั่งของผู้ใช้
+        โดยคงบริบทของงานระหว่างขั้นตอนจนกว่าภารกิจจะเสร็จสิ้นหรือถูกยุติโดยผู้ใช้
+      </p>
+      <ul>
+        <li>แตกงานเป็นลำดับขั้นตอนที่ดำเนินการต่อเนื่องได้</li>
+        <li>ปรับลำดับหรือวิธีดำเนินการเมื่อพบข้อจำกัดหรือผลลัพธ์ระหว่างทาง</li>
+        <li>รายงานสถานะและความคืบหน้าผ่านเซสชันการทำงาน</li>
+      </ul>
+    </div>
+
+    <div class="req-block" id="r-tools">
+      <div class="req-id">ข้อกำหนด ๔.๗-๖</div>
+      <p class="req-title">การเรียกใช้ฟังก์ชันของระบบหลายรายการภายใต้คำสั่งเดียว</p>
+      <p>
+        ระบบต้องสามารถเรียกใช้ฟังก์ชันหรือเครื่องมือหลายรายการเพื่อตอบสนองคำสั่งเดียวของผู้ใช้
+        ภายใต้กรอบสิทธิ์และการอนุญาตที่กำหนด
+      </p>
+      <ul>
+        <li>เรียกใช้เครื่องมือผ่านกลไกตัวแทนและโปรโตคอล MCP ตามการตั้งค่า</li>
+        <li>รองรับการแสดงผลภาพในเซสชันผ่านเครื่องมือแสดงภาพท้องถิ่น</li>
+        <li>รองรับการแนบภาพจากคลิปบอร์ดหรือการลากวางไฟล์ภาพเข้าสู่เซสชัน</li>
+      </ul>
+    </div>
+
+    <h2 id="integration">7. การเชื่อมต่อระบบภายใต้สิทธิ์ที่กำหนด</h2>
+
+    <div class="req-block" id="r-integrate">
+      <div class="req-id">ข้อกำหนด ๔.๗-๗</div>
+      <p class="req-title">การดำเนินงานกับระบบที่เชื่อมต่อตามสิทธิ์</p>
+      <p>
+        ระบบต้องดำเนินงานกับระบบหรือทรัพยากรที่เชื่อมต่อได้เฉพาะในขอบเขตสิทธิ์ที่กำหนดไว้
+        โดยมีการควบคุมการอนุญาตในระดับเซสชันและพื้นที่ทำงาน
+      </p>
+      <ul>
+        <li>กำหนดพื้นที่ทำงานเป็นขอบเขตหลักของการเข้าถึงไฟล์และบริบทปฏิบัติการ</li>
+        <li>รองรับการตั้งค่าการยืนยันสิทธิ์ก่อนดำเนินการที่มีความเสี่ยง</li>
+        <li>รองรับการเชื่อถือโฟลเดอร์ทำงานตามนโยบายที่ผู้ดูแลกำหนด</li>
+        <li>การเลือกโมเดล ฐาน URL และคีย์ API ต้องอยู่ภายใต้การควบคุมของผู้มีสิทธิ์</li>
+      </ul>
+    </div>
+
+    <h2 id="audit">8. การบันทึกประวัติและการตรวจสอบย้อนหลัง</h2>
+
+    <div class="req-block" id="r-audit">
+      <div class="req-id">ข้อกำหนด ๔.๗-๘</div>
+      <p class="req-title">การบันทึกประวัติการทำงานเพื่อตรวจสอบย้อนหลัง</p>
+      <p>
+        ระบบต้องมีการบันทึกประวัติการทำงานของเซสชันเพื่อให้สามารถเรียกดูและเปิดต่อภายหลังได้
+        อันเป็นการสนับสนุนการตรวจสอบย้อนหลังและการต่อเนื่องของภารกิจ
+      </p>
+      <ul>
+        <li>เก็บประวัติเซสชันผ่านกลไกบันทึกของ Claude Code ภายใต้ <code>~/.claude/projects</code></li>
+        <li>แสดงรายการประวัติตามโฟลเดอร์ทำงานปัจจุบันและรายการล่าสุดทั้งระบบ</li>
+        <li>รองรับการเปิดต่อเซสชันเดิมจากคลังประวัติ</li>
+        <li>เก็บการตั้งค่าแอปพลิเคชันและรายการโมเดลในเส้นทางมาตรฐานภายใต้ <code>~/.claude/</code></li>
+      </ul>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>เส้นทาง</th><th>วัตถุประสงค์ด้านการตรวจสอบย้อนหลัง / การดำเนินงาน</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="path">~/.claude/projects/</span></td>
+          <td>คลังบันทึกเซสชันสำหรับการเรียกดูและเปิดต่อประวัติการทำงาน</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/agentkid-settings.json</span></td>
+          <td>การตั้งค่าการทำงานของแอปพลิเคชันที่เกี่ยวข้องกับสิทธิ์และสถานะการเริ่มต้น</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/cliai-models.json</span></td>
+          <td>รายการโมเดลและการตั้งค่าการเชื่อมต่อบริการอัจฉริยะ</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="capacity">9. ปริมาณการใช้งานตลอดระยะเวลาสัญญา</h2>
+
+    <div class="req-block" id="r-capacity">
+      <div class="req-id">ข้อกำหนด ๔.๗-๙</div>
+      <p class="req-title">ปริมาณการใช้งานที่เพียงพอโดยไม่มีค่าใช้จ่ายเพิ่มเติม</p>
+      <p>
+        การจัดหาและให้บริการระบบผู้ช่วยอัจฉริยะต้องครอบคลุมปริมาณการใช้งานที่เพียงพอต่อความต้องการของหน่วยงาน
+        ตลอดระยะเวลาสัญญา โดยไม่มีค่าใช้จ่ายเพิ่มเติมนอกเหนือจากที่กำหนดไว้ในสัญญา
+      </p>
+      <ul>
+        <li>สิทธิ์การใช้งานซอฟต์แวร์ AGENTKID ที่จัดส่งอยู่ในขอบเขตการส่งมอบตามสัญญา</li>
+        <li>ปริมาณการใช้งานบริการอัจฉริยะ (เช่น โควตาโทเคน หรือแผนบริการโมเดล) ต้องจัดสรรให้เพียงพอตลอดสัญญาตามที่คู่สัญญาตกลง</li>
+        <li>การเปลี่ยนแปลงปริมาณการใช้งานนอกเหนือข้อตกลงเดิมต้องไม่ก่อให้เกิดค่าใช้จ่ายเพิ่มเติมแก่ผู้ว่าจ้างโดยมิได้ระบุไว้ล่วงหน้า</li>
+      </ul>
+    </div>
+    <div class="remark">
+      <span class="caption">ข้อชี้แจงขอบเขตค่าใช้จ่าย</span>
+      รายละเอียดเชิงตัวเลขของโควตา แผนบริการ หรืออัตราค่าใช้จ่ายของบริการโมเดลภายนอก
+      ให้เป็นไปตามเอกสารสัญญาและภาคผนวกที่เกี่ยวข้อง โดยเอกสารคุณลักษณะฉบับนี้กำหนดหลักการความเพียงพอ
+      และการไม่มีค่าใช้จ่ายเพิ่มเติมตลอดระยะเวลาสัญญา
+    </div>
+
+    <h2 id="architecture">10. องค์ประกอบของระบบที่จัดหา</h2>
+    <pre>แอปพลิเคชัน AGENTKID (ชุดติดตั้งเดสก์ท็อป)
+  ├─ หน้าต่างเทอร์มินัลหลายแท็บ
+  ├─ แผงกำหนดค่าและการจัดการโมเดล
+  ├─ คลังประวัติเซสชัน (Archive)
+  ├─ ไฟล์อ้างอิงของโฟลเดอร์งาน (Sources)
+  └─ การควบคุมอินสแตนซ์เดียวของแอป
+
+Runtime และบริการที่เรียกใช้
+  ├─ Claude Code CLI (ติดตั้งผ่านแอปหรือตามขั้นตอนที่จัดให้)
+  ├─ เครื่องมือและฟังก์ชันภายใต้สิทธิ์ที่กำหนด รวม MCP
+  └─ ผู้ให้บริการ AI ตาม Endpoint คีย์ และชื่อโมเดลที่ตั้งค่าไว้</pre>
+
+    <h3>10.1 ความสามารถของแอปพลิเคชัน AGENTKID</h3>
+    <table>
+      <thead>
+        <tr><th>ความสามารถ</th><th>รายละเอียด</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>การตรวจสภาพก่อนใช้งาน</td><td>ตรวจสอบความพร้อมของ Claude Code CLI ก่อนเข้าสู่เซสชัน</td></tr>
+        <tr><td>การติดตั้ง Runtime</td><td>รองรับการติดตั้ง Claude Code CLI ผ่านแอปเมื่อเครื่องยังไม่พร้อม</td></tr>
+        <tr><td>การกำหนดค่าเริ่มต้น</td><td>กำหนดพื้นที่ทำงาน ผู้ให้บริการ AI และโมเดลก่อนเริ่มใช้งาน</td></tr>
+        <tr><td>หลายแท็บ</td><td>แยกเซสชัน โฟลเดอร์ทำงาน และสถานะการทำงานตามแท็บ</td></tr>
+        <tr><td>คลังประวัติเซสชัน</td><td>เรียกดู เปิดต่อ และจัดการประวัติการทำงานที่บันทึกไว้</td></tr>
+        <tr><td>ไฟล์อ้างอิง (Sources)</td><td>แนบไฟล์ โฟลเดอร์ หรือลิงก์เข้ากับโฟลเดอร์งานเพื่อให้เอเจนต์อ่านประกอบ</td></tr>
+        <tr><td>การจัดการโมเดล</td><td>ลงทะเบียนและเลือกใช้โมเดล รวมถึงที่อยู่บริการและคีย์ API</td></tr>
+        <tr><td>การควบคุมสิทธิ์เซสชัน</td><td>ตั้งค่าการยืนยันสิทธิ์และการเชื่อถือโฟลเดอร์ทำงาน</td></tr>
+        <tr><td>อินสแตนซ์เดียว</td><td>หากเปิดแอปซ้ำจะกลับไปยังหน้าต่างเดิม</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="env">11. สิ่งที่ส่งมอบและการติดตั้ง</h2>
+    <p class="lead">
+      การส่งมอบซอฟต์แวร์ AGENTKID ทำในรูปแบบ <strong>ชุดติดตั้งพร้อมใช้งาน</strong> ตามระบบปฏิบัติการของหน่วยงาน
+      ผู้ใช้งานไม่ต้องคอมไพล์หรือสร้างแพ็กเกจจากซอร์สโค้ด
+    </p>
+
+    <h3>11.1 รายการส่งมอบ</h3>
+    <table>
+      <thead>
+        <tr><th>รายการ</th><th>รายละเอียด</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ชุดติดตั้ง macOS</td>
+          <td>ไฟล์ติดตั้งแอป AGENTKID สำหรับ macOS ตามที่ระบุในสัญญา</td>
+        </tr>
+        <tr>
+          <td>ชุดติดตั้ง Windows</td>
+          <td>ไฟล์ติดตั้งแอป AGENTKID สำหรับ Windows 10/11 ตามที่ระบุในสัญญา</td>
+        </tr>
+        <tr>
+          <td>ชุดติดตั้ง Linux</td>
+          <td>ไฟล์ติดตั้งแอป AGENTKID สำหรับ Linux ที่รองรับ ตามที่ระบุในสัญญา</td>
+        </tr>
+        <tr>
+          <td>เอกสารประกอบ</td>
+          <td>เอกสารคุณลักษณะและการส่งมอบฉบับนี้ และคู่มือแนะนำผลิตภัณฑ์ที่เกี่ยวข้อง</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>11.2 ข้อกำหนดเครื่องผู้ใช้</h3>
+    <table>
+      <thead>
+        <tr><th>รายการ</th><th>ข้อกำหนด</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>ระบบปฏิบัติการ</td><td>macOS · Windows 10/11 · Linux ที่รองรับชุดติดตั้งที่ส่งมอบ</td></tr>
+        <tr><td>Runtime ของเอเจนต์</td><td>Claude Code CLI — ติดตั้งผ่านแอป AGENTKID หรือตามขั้นตอนที่ผู้ส่งมอบจัดให้</td></tr>
+        <tr><td>เครือข่าย</td><td>เข้าถึงผู้ให้บริการ AI ตามที่อยู่บริการที่หน่วยงานกำหนด</td></tr>
+        <tr><td>บัญชีผู้บริโภค</td><td>ไม่บังคับบัญชี Claude.ai หรือ ChatGPT เมื่อใช้งานตามค่าที่ระบบตั้งไว้ พร้อมคีย์ API ของผู้ให้บริการที่องค์กรเลือก</td></tr>
+      </tbody>
+    </table>
+
+    <h3>11.3 ขั้นตอนการติดตั้งและเริ่มใช้งาน</h3>
+    <ol>
+      <li>รับชุดติดตั้ง AGENTKID ตามระบบปฏิบัติการของเครื่องผู้ใช้จากผู้ส่งมอบ</li>
+      <li>ติดตั้งแอปตามวิซาร์ดหรือขั้นตอนมาตรฐานของระบบปฏิบัติการนั้น</li>
+      <li>
+        เปิดแอป AGENTKID หากยังไม่มี Claude Code CLI ให้ติดตั้งผ่านหน้าจอในแอป
+        โดยผู้ใช้ต้องยอมรับข้อกำหนดของ Anthropic ก่อนที่แอปจะช่วยติดตั้ง CLI
+        (AGENTKID ไม่ใช่ผลิตภัณฑ์ของ Anthropic)
+      </li>
+      <li>กำหนดโฟลเดอร์ทำงาน และตรวจสอบผู้ให้บริการ AI รวมถึงโมเดลตามค่าที่องค์กรตั้งไว้ หรือตามที่ผู้ดูแลระบบกำหนด</li>
+      <li>
+        เริ่มเซสชันและใช้งานผ่านหน้าต่างเทอร์มินัลในแอป
+        — ค่าเริ่มต้นไม่เชื่อถือโฟลเดอร์อัตโนมัติ และไม่เขียนไฟล์ตั้งค่า Claude บนเครื่องโดยไม่ได้รับความยินยอม
+      </li>
+    </ol>
+
+    <div class="remark">
+      <span class="caption">รูปแบบการส่งมอบและความรับผิดชอบ</span>
+      ผู้ใช้งานปลายทางได้รับและติดตั้งจากชุดติดตั้งที่ผู้ส่งมอบจัดเตรียมตามระบบปฏิบัติการ
+      ไม่ต้องคอมไพล์หรือสร้างแพ็กเกจจากซอร์สโค้ดเอง
+      การใช้ Claude Code CLI อยู่ภายใต้ข้อกำหนดของ Anthropic · การเรียกโมเดลใช้ผู้ให้บริการที่องค์กรกำหนดซึ่งเป็นบริการแยกต่างหาก
+    </div>
+
+    <h3>11.4 ไฟล์ตั้งค่าบนเครื่องผู้ใช้หลังติดตั้ง</h3>
+    <table>
+      <thead>
+        <tr><th>เส้นทาง</th><th>หน้าที่</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="path">~/.claude/agentkid-settings.json</span></td>
+          <td>ค่าการทำงานของแอป AGENTKID</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/cliai-models.json</span></td>
+          <td>รายการโมเดลและที่อยู่บริการที่ลงทะเบียนไว้</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/settings.json</span></td>
+          <td>
+            ค่าสภาพแวดล้อมของ Claude Code (ทางเลือก) — AGENTKID ส่งที่อยู่บริการและคีย์ผ่าน env ตอนเปิดเซสชันเป็นหลัก
+            เขียนไฟล์นี้เฉพาะเมื่อผู้ใช้ยินยอมในขั้นตอนติดตั้งหรือใน Settings
+          </td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/agentkid-sources.json</span></td>
+          <td>รายการไฟล์อ้างอิง (Sources) แยกตามโฟลเดอร์งาน</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.claude/projects/</span></td>
+          <td>บันทึกเซสชันสำหรับคลัง Archive</td>
+        </tr>
+        <tr>
+          <td><span class="path">~/.agentkid/runtime/</span></td>
+          <td>สภาพแวดล้อม Runtime จากปุ่มติดตั้งในแอป เมื่อใช้งานช่องทางนี้</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="matrix">12. ตารางสรุปความสอดคล้องกับข้อ ๔.๗</h2>
+    <p class="lead">
+      ข้อ ๔.๗ ทั้งเก้าสาระได้รับการตอบสนองผ่านแอป AGENTKID ที่ครอบ Claude Code CLI
+      โดยความสามารถเชิงวิเคราะห์ รายงาน และหลายขั้นตอนอาศัย Runtime ของเอเจนต์
+      ส่วนการติดตั้ง เซสชัน สิทธิ์ และประวัติเป็นชั้นของแอปที่จัดส่ง
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">ลำดับ</th>
+          <th>สาระตามข้อ ๔.๗</th>
+          <th>การตอบสนองของคุณลักษณะ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">1</td>
+          <td>สอบถามข้อมูลด้วยภาษาธรรมชาติ</td>
+          <td>ข้อกำหนด ๔.๗-๑ · เซสชันเทอร์มินัลภาษาธรรมชาติ หลายแท็บ และกำหนดโฟลเดอร์งานได้</td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td>วิเคราะห์และสรุปเหตุการณ์</td>
+          <td>ข้อกำหนด ๔.๗-๒ · สั่งเอเจนต์วิเคราะห์และสรุปจากไฟล์หรือบริบทในโฟลเดอร์งาน รวม Sources ที่แนบไว้</td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td>เสนอแนวทางแก้ไข</td>
+          <td>ข้อกำหนด ๔.๗-๓ · เอเจนต์เสนอลำดับการแก้ไขหรือขั้นตอนปฏิบัติภายใต้บริบทและสิทธิ์ของเซสชัน</td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td>จัดทำรายงาน</td>
+          <td>ข้อกำหนด ๔.๗-๔ · สร้างรายงานหรือเอกสารสรุปเป็นข้อความในเซสชัน และแสดงภาพประกอบได้เมื่อใช้เครื่องมือภาพ</td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td>ดำเนินงานกับระบบที่เชื่อมต่อตามสิทธิ์ที่กำหนด</td>
+          <td>ข้อกำหนด ๔.๗-๗ · จำกัดขอบเขตที่โฟลเดอร์งาน มีการยืนยันสิทธิ์ / เชื่อถือโฟลเดอร์ และการตั้ง Endpoint คีย์ โมเดลโดยผู้มีสิทธิ์</td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td>บันทึกประวัติการทำงานเพื่อตรวจสอบย้อนหลัง</td>
+          <td>ข้อกำหนด ๔.๗-๘ · คลัง Archive เรียกดู เปิดต่อ และจัดการประวัติเซสชันบนเครื่อง</td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td>ดำเนินงานแบบหลายขั้นตอน (Multi-step Task Execution)</td>
+          <td>ข้อกำหนด ๔.๗-๕ · เอเจนต์วางแผนและเดินงานหลายขั้นตอนในเซสชันเดียว โดยคงบริบทจนเสร็จหรือผู้ใช้ยุติ</td>
+        </tr>
+        <tr>
+          <td class="num">8</td>
+          <td>เรียกใช้ฟังก์ชันหลายรายการภายใต้คำสั่งเดียว</td>
+          <td>ข้อกำหนด ๔.๗-๖ · เรียกเครื่องมือหลายรายการผ่านเอเจนต์และ MCP ตามการตั้งค่า ภายใต้สิทธิ์ที่อนุญาต</td>
+        </tr>
+        <tr>
+          <td class="num">9</td>
+          <td>ปริมาณการใช้งานเพียงพอตลอดสัญญา โดยไม่มีค่าใช้จ่ายเพิ่มเติม</td>
+          <td>ข้อกำหนด ๔.๗-๙ · สิทธิ์ใช้ซอฟต์แวร์ AGENTKID ตามส่งมอบ และโควตาบริการโมเดลตามที่ระบุในสัญญาโดยไม่มีค่าใช้จ่ายเพิ่มเติมนอกข้อตกลง</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="doc-foot">
+      <span>เอกสารคุณลักษณะและการส่งมอบ · ๔.๗ ระบบผู้ช่วยอัจฉริยะ · AGENTKID</span>
+      <span>เวอร์ชันซอฟต์แวร์ 0.1.0 · 7 สิงหาคม 2569</span>
+    </footer>
+  </div>
+</body>
+</html>

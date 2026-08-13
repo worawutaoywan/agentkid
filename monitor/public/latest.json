@@ -1,0 +1,6 @@
+{
+  "version": "0.1.2",
+  "downloadUrl": "https://agentkid.codeio.online/download",
+  "releasedAt": "2026-08-13",
+  "notes": "กัน API timeout หลังอนุมัติเครื่องมือ · retry อัตโนมัติเมื่อเชื่อมต่อหลุด"
+}

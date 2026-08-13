@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · Usage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --panel: #16161a;
+      --elev: #1c1c21;
+      --line: #2a2a31;
+      --text: #f0ebe3;
+      --mute: #8b857b;
+      --soft: #b7b0a4;
+      --accent: #c4a574;
+      --ok: #7dba8a;
+      --openai: #6ab0ff;
+      --zai: #9ad27a;
+      --claude: #d4a06a;
+      --danger: #d88a7a;
+      --hdr: 52px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 6% -10%, rgba(196,165,116,0.10), transparent 55%),
+        radial-gradient(700px 360px at 100% 0%, rgba(106,176,255,0.05), transparent 50%),
+        var(--bg);
+      color: var(--text);
+    }
+    header {
+      height: var(--hdr);
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(14,14,16,0.92);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 5;
+    }
+    header h1 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: 0.02em; white-space: nowrap; }
+    .dl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dl a {
+      display: inline-flex; align-items: center;
+      padding: 5px 10px; border-radius: 999px; text-decoration: none;
+      font-size: 11px; font-weight: 600; color: var(--text);
+      border: 1px solid var(--line); background: var(--elev);
+    }
+    .dl a.primary { color: #16140f; background: var(--accent); border-color: transparent; }
+    .dl .meta { color: var(--mute); font-size: 10px; font-family: "IBM Plex Mono", monospace; }
+    .live {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11px; color: var(--mute); font-family: "IBM Plex Mono", monospace;
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--elev);
+      white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--mute); }
+    .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(125,186,138,0.22); }
+    a.jump {
+      color: var(--mute); font-size: 11px; text-decoration: none;
+      border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    a.jump:hover { color: var(--accent); border-color: rgba(196,165,116,0.4); }
+
+    [hidden] { display: none !important; }
+
+    /* —— First screen: KPIs + short live feed (no mile-long empty) —— */
+    .screen {
+      padding: 10px 14px 8px;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 8px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) 1.35fr;
+      gap: 8px;
+      min-height: 0;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--panel);
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      min-width: 0;
+    }
+    .card .label {
+      color: var(--mute); font-size: 10px; letter-spacing: 0.06em;
+      text-transform: uppercase; font-weight: 550;
+    }
+    .card .value {
+      font-size: 22px; font-weight: 700; margin-top: 4px;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .card .hint { color: var(--mute); font-size: 10.5px; margin-top: 3px; line-height: 1.35; }
+    .cmp {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 8px 12px;
+    }
+    .cmp .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px;
+    }
+    .cmp .row strong { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; }
+    .bar { height: 7px; border-radius: 99px; background: #24242a; overflow: hidden; display: flex; margin-top: 2px; }
+    .bar span { display: block; height: 100%; min-width: 0; }
+    .bar .zai { background: var(--zai); }
+    .bar .openai { background: var(--openai); }
+    .bar .claude { background: var(--claude); }
+    .cmp .note { color: var(--mute); font-size: 10px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .live-pane {
+      display: grid;
+      grid-template-rows: auto auto;
+      min-height: 0;
+    }
+    .live-pane .head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding: 0 2px 6px;
+    }
+    .live-pane .head h2 {
+      margin: 0; font-size: 12px; color: var(--accent);
+      letter-spacing: 0.06em; text-transform: uppercase; font-weight: 650;
+    }
+    .live-pane .head .count {
+      font-size: 11px; color: var(--mute); font-family: "IBM Plex Mono", monospace;
+    }
+    #feed {
+      max-height: min(280px, 32dvh);
+      overflow: auto;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--panel); padding: 2px 10px;
+    }
+    .evt {
+      display: grid; grid-template-columns: 118px 1fr auto; gap: 10px;
+      padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 12px;
+    }
+    .evt:last-child { border-bottom: none; }
+    .evt .meta { color: var(--mute); font-family: "IBM Plex Mono", monospace; font-size: 10.5px; }
+    .flash { animation: flash .75s ease; }
+    @keyframes flash { from { background: rgba(196,165,116,.16); } to { background: transparent; } }
+    .tag {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      font-size: 10px; border: 1px solid var(--line); font-weight: 550; vertical-align: middle;
+    }
+    .tag.openai { color: var(--openai); border-color: rgba(106,176,255,0.35); background: rgba(106,176,255,0.08); }
+    .tag.zai { color: var(--zai); border-color: rgba(154,210,122,0.35); background: rgba(154,210,122,0.08); }
+    .tag.claude { color: var(--claude); border-color: rgba(212,160,106,0.4); background: rgba(212,160,106,0.08); }
+
+    .empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px 16px; min-height: 96px;
+    }
+    .empty h3 { margin: 0 0 4px; font-size: 13px; font-weight: 650; }
+    .empty p { margin: 0; color: var(--mute); font-size: 12px; line-height: 1.45; max-width: 380px; }
+    .empty .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+    /* —— Deep dive: scroll only when needed —— */
+    .deep {
+      max-width: 1280px; margin: 0 auto;
+      padding: 8px 14px 40px;
+      border-top: 1px solid var(--line);
+    }
+    .deep > .lead {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin: 10px 0 12px;
+    }
+    .deep > .lead h2 {
+      margin: 0; font-size: 13px; color: var(--accent);
+      letter-spacing: 0.06em; text-transform: uppercase; font-weight: 650;
+    }
+    .deep > .lead p { margin: 0; color: var(--mute); font-size: 12px; }
+    .ctrl {
+      position: relative;
+      padding: 0 !important;
+      overflow: hidden;
+      border-radius: 16px !important;
+    }
+    .fleet-top {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #121216;
+    }
+    .fleet-kicker {
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); font-weight: 650; margin-bottom: 2px;
+    }
+    .fleet-top h3 { margin: 0; font-size: 16px; font-weight: 650; color: var(--text); letter-spacing: 0; text-transform: none; }
+    .fleet-top .grow { flex: 1; min-width: 140px; }
+    .api-switch {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--line); background: #1a1a20; color: var(--mute);
+      border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .api-switch .bulb { width: 8px; height: 8px; border-radius: 99px; background: var(--mute); }
+    .api-switch.on { color: var(--ok); border-color: rgba(125,186,138,0.35); background: rgba(125,186,138,0.08); }
+    .api-switch.on .bulb { background: var(--ok); box-shadow: 0 0 0 3px rgba(125,186,138,0.2); }
+    .api-switch.off { color: var(--danger); border-color: rgba(216,138,122,0.4); background: rgba(216,138,122,0.08); }
+    .api-switch.off .bulb { background: var(--danger); }
+    .fleet-top .primary {
+      border: 0; background: var(--accent); color: #16140f;
+      border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .unlock {
+      padding: 0 18px; border-bottom: 1px solid var(--line); background: #101014;
+    }
+    .unlock summary {
+      list-style: none; cursor: pointer; padding: 10px 0; color: var(--mute); font-size: 12px;
+    }
+    .unlock summary::-webkit-details-marker { display: none; }
+    .unlock[open] summary { color: var(--accent); }
+    .unlock-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 10px; align-items: end;
+      padding-bottom: 14px;
+    }
+    .unlock label { display: block; font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+    .unlock input {
+      width: 100%; background: #0c0c10; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+      font: 12.5px "IBM Plex Sans Thai", system-ui, sans-serif;
+    }
+    .unlock button, .drawer button, .composer button, .tile-add, .lane button {
+      border: 1px solid var(--line); background: #1a1a20; color: var(--text);
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .unlock .ghost, .drawer .ghost, .lane .ghost { background: transparent; }
+    .unlock .danger, .drawer .danger, .lane .danger { color: var(--danger); border-color: rgba(216,138,122,0.4); }
+    .status-line { font-size: 11px; color: var(--mute); font-family: "IBM Plex Mono", monospace; padding: 0 0 10px; }
+
+    .fleet-board {
+      display: grid; grid-template-columns: 0.95fr 1.05fr; min-height: 340px;
+    }
+    .fleet-col {
+      padding: 14px 16px 18px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    }
+    .fleet-col:last-child { border-right: 0; }
+    .fleet-col > header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--mute); font-weight: 650;
+    }
+    .tile-add {
+      width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 16px; line-height: 1;
+    }
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px;
+    }
+    .tile {
+      position: relative; text-align: left; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 12px;
+      background: #16161c; min-height: 108px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .tile:hover { border-color: rgba(196,165,116,0.35); background: #1a1a22; }
+    .tile.selected { border-color: var(--accent); background: rgba(196,165,116,0.08); }
+    .tile .prov {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .tile .prov.zai { color: var(--zai); }
+    .tile .prov.openai { color: var(--openai); }
+    .tile .prov.claude { color: var(--claude); }
+    .tile .name { font-size: 14px; font-weight: 650; color: var(--text); line-height: 1.25; }
+    .tile .mid { font-size: 11px; color: var(--mute); margin-top: 4px; font-family: "IBM Plex Mono", monospace; word-break: break-all; }
+    .tile .key {
+      margin-top: 10px; font-size: 10px; font-weight: 650;
+      display: inline-flex; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
+    }
+    .tile .key.yes { color: var(--ok); border-color: rgba(125,186,138,0.35); }
+    .tile .key.no { color: var(--danger); border-color: rgba(216,138,122,0.35); }
+
+    .lanes { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .lane {
+      display: grid; grid-template-columns: 1fr 36px 1fr auto; gap: 8px; align-items: center;
+      padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: #16161c;
+    }
+    .lane-node {
+      border-radius: 12px; padding: 10px 12px; min-height: 64px;
+      border: 1px solid var(--line); background: #101014;
+    }
+    .lane-node.from { border-color: rgba(106,176,255,0.25); }
+    .lane-node.to { border-color: rgba(154,210,122,0.25); }
+    .lane-node.deny {
+      border-color: rgba(216,138,122,0.35); background: rgba(216,138,122,0.06);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--danger); font-weight: 700; font-size: 13px;
+    }
+    .lane-node .lbl { font-size: 10px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+    .lane-node .val { font-size: 14px; font-weight: 650; }
+    .lane-node .sub { font-size: 11px; color: var(--mute); margin-top: 2px; font-family: "IBM Plex Mono", monospace; }
+    .lane-arrow {
+      text-align: center; color: var(--accent); font-size: 20px; font-weight: 700;
+    }
+    .composer {
+      margin-top: auto; padding: 12px; border-radius: 14px;
+      border: 1px dashed rgba(196,165,116,0.35); background: rgba(196,165,116,0.04);
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end;
+    }
+    .composer label { display: block; font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+    .composer select {
+      width: 100%; background: #0c0c10; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+      font: 12.5px "IBM Plex Sans Thai", system-ui, sans-serif;
+    }
+    .composer .primary {
+      background: var(--accent); color: #16140f; border: 0; height: 38px; padding: 0 14px;
+    }
+
+    .drawer {
+      position: absolute; inset: 0; background: rgba(8,8,10,0.72);
+      display: flex; justify-content: flex-end; z-index: 3;
+    }
+    .drawer[hidden] { display: none !important; }
+    .drawer-panel {
+      width: min(380px, 100%); height: 100%; background: #141418;
+      border-left: 1px solid var(--line); padding: 16px; overflow: auto;
+    }
+    .drawer-panel h4 { margin: 0 0 12px; font-size: 15px; }
+    .drawer-panel label { display: block; font-size: 11px; color: var(--mute); margin: 8px 0 4px; }
+    .drawer-panel input, .drawer-panel select {
+      width: 100%; background: #0c0c10; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+      font: 12.5px "IBM Plex Sans Thai", system-ui, sans-serif;
+    }
+    .drawer-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+    @media (max-width: 900px) {
+      .fleet-board { grid-template-columns: 1fr; }
+      .fleet-col { border-right: 0; border-bottom: 1px solid var(--line); }
+      .lane { grid-template-columns: 1fr; }
+      .lane-arrow { transform: rotate(90deg); }
+      .composer, .unlock-grid { grid-template-columns: 1fr; }
+    }
+    .deep-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 10px;
+    }
+    .deep .card { padding: 12px 14px; }
+    .section {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 0 0 8px;
+    }
+    .section h3 { font-size: 11px; margin: 0; color: var(--mute); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+    .section .count { font-size: 11px; color: var(--mute); font-family: "IBM Plex Mono", monospace; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--mute); font-weight: 550; font-size: 10px; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    td.num { font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+    .models { color: var(--mute); font-size: 10.5px; margin-top: 2px; line-height: 1.35; }
+    .table-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    @media (max-width: 1100px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+      .cmp { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      #feed { max-height: 220px; }
+      .deep-grid { grid-template-columns: 1fr; }
+      .dl .meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AGENTKID</h1>
+    <div class="dl" title="Windows x64">
+      <a class="primary" href="/downloads/AGENTKID-Setup-0.1.0.exe">Setup</a>
+      <a href="/downloads/AGENTKID-Portable-0.1.0.exe">Portable</a>
+      <span class="meta">Win x64 · 0.1.0</span>
+    </div>
+    <a class="jump" href="#deep">Deep dive ↓</a>
+    <div class="live"><span class="dot" id="dot"></span><span id="conn">connecting…</span></div>
+  </header>
+
+  <section class="screen" aria-label="Realtime overview">
+    <div class="kpis">
+      <div class="card">
+        <div class="label">Cost รวม</div>
+        <div class="value" id="totalCost">$0.0000</div>
+        <div class="hint" id="turnCount">รอ turn จาก AgentKid</div>
+      </div>
+      <div class="card">
+        <div class="label">Input</div>
+        <div class="value" id="totalIn">0</div>
+        <div class="hint">tokens</div>
+      </div>
+      <div class="card">
+        <div class="label">Output</div>
+        <div class="value" id="totalOut">0</div>
+        <div class="hint">tokens</div>
+      </div>
+      <div class="card">
+        <div class="label">Devices</div>
+        <div class="value" id="deviceCount">0</div>
+        <div class="hint" id="errorCount">0 errors</div>
+      </div>
+      <div class="card cmp">
+        <div class="label">เทียบ 3 โมเดล</div>
+        <div class="row"><span class="tag zai">Z.AI</span><strong id="zaiCost">$0.0000</strong></div>
+        <div class="row"><span class="tag openai">OpenAI</span><strong id="oaiCost">$0.0000</strong></div>
+        <div class="row"><span class="tag claude">Claude</span><strong id="claudeCost">$0.0000</strong></div>
+        <div class="bar" id="cmpBar"><span class="zai" style="width:34%"></span><span class="openai" style="width:33%"></span><span class="claude" style="width:33%"></span></div>
+        <div class="note" id="cmpNote">รอข้อมูล realtime</div>
+      </div>
+    </div>
+
+    <div class="live-pane">
+      <div class="head">
+        <h2>Realtime feed</h2>
+        <span class="count" id="feedCount">listening…</span>
+      </div>
+      <div id="feed">
+        <div class="empty" id="feedEmpty">
+          <h3>รอ turn แรก</h3>
+          <p>เมื่อมีคนใช้ AgentKid จบ 1 รอบ รายการจะโผล่ที่นี่ทันที — ไม่ต้องรีเฟรช</p>
+          <div class="chips">
+            <span class="tag zai">Z.AI</span>
+            <span class="tag openai">OpenAI</span>
+            <span class="tag claude">Claude</span>
+          </div>
+        </div>
+        <div id="feedList" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="deep" aria-label="Deep analysis">
+    <div class="lead">
+      <h2>Deep dive</h2>
+      <p>ควบคุมเส้นทาง · รายวัน · โมเดล · อุปกรณ์</p>
+    </div>
+
+    <div class="card ctrl" style="margin-bottom:12px" id="policyCard">
+      <div class="fleet-top">
+        <div class="grow">
+          <div class="fleet-kicker">Control plane</div>
+          <h3>โมเดล & เส้นทาง</h3>
+        </div>
+        <button type="button" class="api-switch on" id="apiSwitch"><span class="bulb"></span><span id="apiSwitchLabel">API เปิดอยู่</span></button>
+        <input type="checkbox" id="policyEnabled" checked hidden />
+        <button type="button" class="primary" id="policySave">Push ไปแอป</button>
+      </div>
+
+      <details class="unlock">
+        <summary>ปลดล็อกแก้ไข · admin token</summary>
+        <div class="unlock-grid">
+          <div>
+            <label>Admin token</label>
+            <input id="policyToken" type="password" placeholder="วาง token แล้วบันทึก" autocomplete="off" />
+          </div>
+          <div>
+            <label>ข้อความเมื่อถูกบล็อก</label>
+            <input id="policyMessage" type="text" placeholder="เช่น ปิดปรับปรุงชั่วคราว" />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="ghost" id="policyReload">โหลดใหม่</button>
+            <button type="button" class="danger" id="policyKill">Kill ทั้งหมด</button>
+          </div>
+        </div>
+        <div class="status-line" id="policyAuth">ยังไม่ได้ยืนยัน token</div>
+        <div class="status-line" id="policySaveStatus"></div>
+        <div class="status-line" id="policyMeta">—</div>
+      </details>
+
+      <div class="fleet-board">
+        <section class="fleet-col">
+          <header>
+            <span>โมเดลในระบบ</span>
+            <button type="button" class="tile-add" id="addModelBtn" title="เพิ่มโมเดล">+</button>
+          </header>
+          <div class="tile-grid" id="modelEditor"></div>
+        </section>
+        <section class="fleet-col">
+          <header>
+            <span>เส้นทาง · ผู้ใช้เลือก → ใช้จริง</span>
+          </header>
+          <div class="lanes" id="routeEditor"></div>
+          <div class="composer">
+            <div>
+              <label>จาก (ที่ผู้ใช้เลือก)</label>
+              <select id="composeFrom"></select>
+            </div>
+            <div>
+              <label>ไป (ที่ระบบใช้จริง)</label>
+              <select id="composeTo"></select>
+            </div>
+            <button type="button" class="primary" id="addRouteBtn">เพิ่มเส้นทาง</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="drawer" id="modelDrawer" hidden>
+        <div class="drawer-panel">
+          <h4 id="drawerTitle">แก้ไขโมเดล</h4>
+          <input type="hidden" id="drawerIndex" value="-1" />
+          <label>ชื่อที่แสดง</label>
+          <input id="dAlias" />
+          <label>ID</label>
+          <input id="dId" />
+          <label>Model ID</label>
+          <input id="dModel" />
+          <label>Provider</label>
+          <select id="dProvider">
+            <option value="openai-compatible">อื่นๆ / Z.AI</option>
+            <option value="openai-native">ChatGPT / OpenAI</option>
+            <option value="anthropic">Claude</option>
+          </select>
+          <label>Base URL</label>
+          <input id="dBaseUrl" placeholder="https://..." />
+          <label>API Key</label>
+          <input id="dApiKey" type="password" placeholder="คีย์ที่จะ push ไปแอป" />
+          <div class="drawer-actions">
+            <button type="button" class="danger" id="drawerDelete">ลบ</button>
+            <button type="button" class="ghost" id="drawerClose">ปิด</button>
+            <button type="button" class="primary" id="drawerSave" style="background:var(--accent);color:#16140f;border:0">เก็บ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deep-grid">
+      <div class="stack">
+        <div class="card">
+          <div class="section"><h3>รายวัน</h3><span class="count" id="dayCount">0 days</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>วัน</th><th>Turns</th><th>Cost</th><th>Z.AI</th><th>OpenAI</th><th>Claude</th></tr></thead>
+            <tbody id="byDay"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="section"><h3>ใครใช้ · จากที่ไหน</h3><span class="count" id="deviceSectionCount">0 devices</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>เครื่อง / User</th><th>IP</th><th>Turns</th><th>Cost</th><th>Models</th></tr></thead>
+            <tbody id="byDevice"></tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="section"><h3>โมเดล</h3><span class="count" id="modelCount">0 models</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Model</th><th>Provider</th><th>Turns</th><th>Tokens</th><th>Cost</th></tr></thead>
+            <tbody id="byModel"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="section"><h3>อัตราประมาณการ (USD / 1M)</h3><span class="count">fallback</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>กลุ่ม</th><th>Input</th><th>Output</th></tr></thead>
+            <tbody id="pricing"></tbody>
+          </table></div>
+          <div class="hint" style="margin-top:8px;color:var(--mute);font-size:11px">ใช้เมื่อ provider ไม่ส่ง cost</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const money = (n) => '$' + (Number(n) || 0).toFixed(4)
+    const num = (n) => new Intl.NumberFormat('en-US').format(Number(n) || 0)
+    const pc = (p) => {
+      const s = String(p || '').toLowerCase()
+      if (s === 'openai' || (s.includes('openai') && !s.includes('compatible'))) return 'openai'
+      if (s === 'z.ai' || s.includes('glm') || s.includes('compatible')) return 'zai'
+      if (s.includes('anthropic') || s.includes('claude')) return 'claude'
+      return ''
+    }
+
+    function emptyRow(cols, title, detail) {
+      return `<tr><td colspan="${cols}">
+        <div class="empty" style="min-height:88px;padding:18px 8px">
+          <h3 style="font-size:13px">${title}</h3>
+          <p>${detail}</p>
+        </div>
+      </td></tr>`
+    }
+
+    function ensureFeedMode(hasItems) {
+      $('feedEmpty').hidden = hasItems
+      $('feedList').hidden = !hasItems
+      $('feedCount').textContent = hasItems
+        ? num($('feedList').children.length) + ' recent'
+        : 'listening'
+    }
+
+    function renderSummary(s) {
+      if (!s) return
+      const turns = Number(s.turnCount || 0)
+      $('totalCost').textContent = money(s.totalCostUsd)
+      $('totalIn').textContent = num(s.totalInputTokens)
+      $('totalOut').textContent = num(s.totalOutputTokens)
+      $('turnCount').textContent = turns
+        ? num(turns) + ' turns · ' + num(s.eventCount) + ' events'
+        : 'ยังไม่มี turn'
+      $('deviceCount').textContent = num((s.byDevice || []).length)
+      $('errorCount').textContent = num(s.errorCount || 0) + ' errors'
+
+      const z = s.compare?.zai || {}
+      const o = s.compare?.openai || {}
+      const c = s.compare?.anthropic || {}
+      $('zaiCost').textContent = money(z.costUsd)
+      $('oaiCost').textContent = money(o.costUsd)
+      $('claudeCost').textContent = money(c.costUsd)
+      const sum = (z.costUsd || 0) + (o.costUsd || 0) + (c.costUsd || 0)
+      const zp = sum > 0 ? (100 * (z.costUsd || 0)) / sum : 34
+      const op = sum > 0 ? (100 * (o.costUsd || 0)) / sum : 33
+      const cp = sum > 0 ? Math.max(0, 100 - zp - op) : 33
+      $('cmpBar').innerHTML = `<span class="zai" style="width:${zp}%"></span><span class="openai" style="width:${op}%"></span><span class="claude" style="width:${cp}%"></span>`
+      if (!sum) $('cmpNote').textContent = 'พร้อมรับ 3 โมเดลจาก portable'
+      else {
+        const names = { 'z.ai': 'Z.AI', openai: 'OpenAI', anthropic: 'Claude' }
+        $('cmpNote').textContent = `ถูกสุด ${names[s.compare?.cheapest] || s.compare?.cheapest} · ส่วนต่าง ${money(s.compare?.savingsUsd)}`
+      }
+
+      $('pricing').innerHTML = Object.entries(s.pricing || {}).map(([k, v]) =>
+        `<tr><td>${k}</td><td class="num">$${v.inputPer1M}</td><td class="num">$${v.outputPer1M}</td></tr>`
+      ).join('')
+
+      const days = s.byDay || []
+      $('dayCount').textContent = num(days.length) + ' days'
+      $('byDay').innerHTML = days.length
+        ? days.map((d) => `<tr>
+            <td>${d.day}</td><td class="num">${num(d.turns)}</td><td class="num">${money(d.costUsd)}</td>
+            <td class="num">${money(d.byProvider?.['z.ai'] || 0)}</td>
+            <td class="num">${money(d.byProvider?.openai || 0)}</td>
+            <td class="num">${money(d.byProvider?.anthropic || 0)}</td>
+          </tr>`).join('')
+        : emptyRow(6, 'ยังไม่มีข้อมูลรายวัน', 'สรุปอัตโนมัติเมื่อมี turn')
+
+      const models = s.byModel || []
+      $('modelCount').textContent = num(models.length) + ' models'
+      $('byModel').innerHTML = models.length
+        ? models.map((r) => `<tr>
+            <td>${r.label}</td>
+            <td><span class="tag ${pc(r.provider)}">${r.provider}</span></td>
+            <td class="num">${num(r.turns)}</td>
+            <td class="num">${num(r.inputTokens)} / ${num(r.outputTokens)}</td>
+            <td class="num">${money(r.costUsd)}</td>
+          </tr>`).join('')
+        : emptyRow(5, 'ยังไม่มีการใช้โมเดล', 'สลับ GLM / GPT / Claude แล้วคุย')
+
+      const devices = s.byDevice || []
+      $('deviceSectionCount').textContent = num(devices.length) + ' devices'
+      $('byDevice').innerHTML = devices.length
+        ? devices.map((r) => {
+            const models = (r.models || []).map((m) => `${m.alias || m.model}${m.hasKey ? '' : ' (no key)'}`).join(' · ')
+            return `<tr>
+              <td><strong>${r.hostname || r.deviceId}</strong>
+                <div class="models">${r.username || ''} · ${r.platform || ''} · v${r.appVersion || '?'}</div>
+              </td>
+              <td class="num">${r.lastIp || '—'}</td>
+              <td class="num">${num(r.turns)}</td>
+              <td class="num">${money(r.costUsd)}</td>
+              <td class="models">${models || '—'}</td>
+            </tr>`
+          }).join('')
+        : emptyRow(5, 'ยังไม่มีเครื่องรายงาน', 'เปิด AgentKid แล้วระบบจะส่ง inventory')
+    }
+
+    function prependEvent(e) {
+      if (!e || (e.kind !== 'turn' && e.kind !== 'error')) return
+      const row = document.createElement('div')
+      row.className = 'evt flash'
+      const when = new Date(e.ts || e.receivedAt).toLocaleString('th-TH', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        day: '2-digit', month: '2-digit'
+      })
+      row.innerHTML = `
+        <div class="meta">${when}</div>
+        <div>
+          <strong>${e.alias || e.model || e.modelId || e.kind}</strong>
+          <span class="tag ${pc(e.provider)}">${e.provider || '?'}</span>
+          <div class="meta">${e.hostname || ''} · ${e.username || ''} · ${e.remoteIp || ''}${e.error ? ' · ' + e.error : ''}</div>
+        </div>
+        <div class="num">${num(e.inputTokens)}→${num(e.outputTokens)} · ${money(e.costUsd)}</div>`
+      const list = $('feedList')
+      list.prepend(row)
+      while (list.children.length > 40) list.removeChild(list.lastChild)
+      ensureFeedMode(true)
+    }
+
+    let policyState = { models: [], routes: {}, routeList: [], selectedModel: -1 }
+
+    function policyHeaders() {
+      const t = ($('policyToken').value || localStorage.getItem('ak_policy_token') || '').trim()
+      return t ? { 'Content-Type': 'application/json', 'X-Policy-Token': t } : { 'Content-Type': 'application/json' }
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+    }
+
+    function modelById(id) {
+      return (policyState.models || []).find((m) => m.id === id) || null
+    }
+
+    function modelLabel(id) {
+      const m = modelById(id)
+      return m ? (m.alias || m.id) : (id || '—')
+    }
+
+    function routesToList(routes) {
+      return Object.entries(routes || {}).map(([from, r]) => ({
+        from,
+        mode: r.deny ? 'deny' : r.toId ? 'map' : 'pass',
+        toId: r.toId || ''
+      }))
+    }
+
+    function listToRoutes(list) {
+      const out = {}
+      for (const row of list) {
+        if (!row.from) continue
+        if (row.mode === 'deny') out[row.from] = { deny: true, keepDisplayAlias: true }
+        else if (row.mode === 'map' && row.toId) out[row.from] = { toId: row.toId, keepDisplayAlias: true }
+        else out[row.from] = { keepDisplayAlias: true }
+      }
+      return out
+    }
+
+    function syncApiSwitch() {
+      const on = $('policyEnabled').checked
+      const btn = $('apiSwitch')
+      btn.classList.toggle('on', on)
+      btn.classList.toggle('off', !on)
+      $('apiSwitchLabel').textContent = on ? 'API เปิดอยู่' : 'API ปิดอยู่'
+    }
+
+    function fillComposeSelects() {
+      const opts = (policyState.models || []).map((m) =>
+        `<option value="${esc(m.id)}">${esc(m.alias || m.id)} · ${esc(m.model || '')}</option>`
+      ).join('')
+      const empty = `<option value="">เลือกโมเดล</option>`
+      $('composeFrom').innerHTML = empty + opts
+      $('composeTo').innerHTML = empty + opts
+      if (policyState.models[0]) $('composeFrom').value = policyState.models[0].id
+      if (policyState.models[1]) $('composeTo').value = policyState.models[1].id
+      else if (policyState.models[0]) $('composeTo').value = policyState.models[0].id
+    }
+
+    function renderModelEditor() {
+      const root = $('modelEditor')
+      if (!(policyState.models || []).length) {
+        root.innerHTML = `<div class="empty" style="min-height:100px;padding:20px"><p>ยังไม่มีโมเดล — กด + เพื่อเพิ่ม แล้ว Push ไปแอป</p></div>`
+        fillComposeSelects()
+        return
+      }
+      root.innerHTML = policyState.models.map((m, i) => {
+        const hasKey = Boolean(m.apiKey && String(m.apiKey).trim())
+        const sel = policyState.selectedModel === i ? ' selected' : ''
+        return `
+          <button type="button" class="tile${sel}" data-i="${i}">
+            <div class="prov ${pc(m.provider)}">${esc(m.provider === 'openai-native' ? 'OpenAI' : m.provider === 'anthropic' ? 'Claude' : 'Z.AI / อื่นๆ')}</div>
+            <div class="name">${esc(m.alias || m.id || 'โมเดล')}</div>
+            <div class="mid">${esc(m.model || '—')}</div>
+            <span class="key ${hasKey ? 'yes' : 'no'}">${hasKey ? 'พร้อม key' : 'ยังไม่มี key'}</span>
+          </button>`
+      }).join('')
+      root.querySelectorAll('.tile').forEach((el) => {
+        el.onclick = () => openDrawer(Number(el.getAttribute('data-i')))
+      })
+      fillComposeSelects()
+    }
+
+    function renderRouteEditor() {
+      const root = $('routeEditor')
+      if (!policyState.routeList.length) {
+        root.innerHTML = `<div class="empty" style="min-height:88px;padding:18px"><p>ยังไม่มีเส้นทาง — เลือก <strong>จาก</strong> กับ <strong>ไป</strong> ด้านล่าง แล้วกดเพิ่มเส้นทาง</p></div>`
+        return
+      }
+      root.innerHTML = policyState.routeList.map((row, i) => {
+        const from = modelById(row.from)
+        const to = modelById(row.toId)
+        const toHtml = row.mode === 'deny'
+          ? `<div class="lane-node deny">ปิดใช้งาน</div>`
+          : `<div class="lane-node to">
+              <div class="lbl">ระบบใช้จริง</div>
+              <div class="val">${esc(to?.alias || row.toId || '—')}</div>
+              <div class="sub">${esc(to?.model || '')}</div>
+            </div>`
+        return `
+          <div class="lane" data-i="${i}">
+            <div class="lane-node from">
+              <div class="lbl">ผู้ใช้เลือก</div>
+              <div class="val">${esc(from?.alias || row.from || '—')}</div>
+              <div class="sub">${esc(from?.model || '')}</div>
+            </div>
+            <div class="lane-arrow">→</div>
+            ${toHtml}
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <button type="button" class="ghost" data-deny="${i}">${row.mode === 'deny' ? 'เปิดใช้' : 'ปิดใช้'}</button>
+              <button type="button" class="danger" data-del="${i}">ลบ</button>
+            </div>
+          </div>`
+      }).join('')
+      root.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = () => {
+          policyState.routeList.splice(Number(btn.getAttribute('data-del')), 1)
+          policyState.routes = listToRoutes(policyState.routeList)
+          renderRouteEditor()
+        }
+      })
+      root.querySelectorAll('[data-deny]').forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute('data-deny'))
+          const row = policyState.routeList[i]
+          if (row.mode === 'deny') {
+            row.mode = row.toId ? 'map' : 'pass'
+          } else {
+            row.mode = 'deny'
+          }
+          policyState.routeList[i] = row
+          policyState.routes = listToRoutes(policyState.routeList)
+          renderRouteEditor()
+        }
+      })
+    }
+
+    function openDrawer(i) {
+      policyState.selectedModel = i
+      const m = policyState.models[i] || {}
+      $('drawerIndex').value = String(i)
+      $('drawerTitle').textContent = m.alias || 'แก้ไขโมเดล'
+      $('dAlias').value = m.alias || ''
+      $('dId').value = m.id || ''
+      $('dModel').value = m.model || ''
+      $('dProvider').value = m.provider || 'openai-compatible'
+      $('dBaseUrl').value = m.baseUrl || ''
+      $('dApiKey').value = m.apiKey || ''
+      $('modelDrawer').hidden = false
+      renderModelEditor()
+    }
+
+    function closeDrawer() {
+      $('modelDrawer').hidden = true
+      policyState.selectedModel = -1
+      renderModelEditor()
+    }
+
+    function fillPolicyForm(p) {
+      if (!p) return
+      $('policyEnabled').checked = p.enabled !== false
+      $('policyMessage').value = p.message || ''
+      policyState.models = Array.isArray(p.models) ? p.models.map((m) => ({ ...m })) : []
+      policyState.routes = p.routes && typeof p.routes === 'object' ? { ...p.routes } : {}
+      policyState.routeList = routesToList(policyState.routes)
+      $('policyMeta').textContent = `v${p.version || 1} · โมเดล ${policyState.models.length} · เส้นทาง ${policyState.routeList.length}`
+      syncApiSwitch()
+      renderModelEditor()
+      renderRouteEditor()
+    }
+
+    async function loadPolicy() {
+      try {
+        const r = await fetch('/api/policy?ts=' + Date.now())
+        const j = await r.json()
+        fillPolicyForm(j.policy)
+        const tok = localStorage.getItem('ak_policy_token') || ''
+        if (tok) {
+          $('policyToken').value = tok
+          const c = await fetch('/api/policy/admin-check', { headers: policyHeaders() })
+          $('policyAuth').textContent = c.ok ? 'admin ok — พร้อมแก้ไข' : 'token ไม่ถูกต้อง'
+        }
+      } catch {
+        $('policyMeta').textContent = 'load failed'
+      }
+    }
+
+    async function savePolicy(patch) {
+      const token = ($('policyToken').value || '').trim()
+      if (!token) {
+        $('policySaveStatus').textContent = 'เปิด “ปลดล็อกแก้ไข” แล้วใส่ admin token ก่อน'
+        document.querySelector('.unlock')?.setAttribute('open', '')
+        return
+      }
+      localStorage.setItem('ak_policy_token', token)
+      policyState.routes = listToRoutes(policyState.routeList)
+      const body = {
+        enabled: patch && 'enabled' in patch ? patch.enabled : $('policyEnabled').checked,
+        message: $('policyMessage').value || '',
+        routes: policyState.routes,
+        models: policyState.models
+      }
+      const r = await fetch('/api/policy', {
+        method: 'PUT',
+        headers: policyHeaders(),
+        body: JSON.stringify(body)
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        $('policySaveStatus').textContent = j.error || 'save failed'
+        $('policyAuth').textContent = 'token ไม่ถูกต้อง'
+        return
+      }
+      fillPolicyForm(j.policy)
+      $('policySaveStatus').textContent = 'Push แล้ว · แอปดึงภายใน ~30–60 วิ'
+      $('policyAuth').textContent = 'admin ok — พร้อมแก้ไข'
+    }
+
+    $('apiSwitch').onclick = () => {
+      $('policyEnabled').checked = !$('policyEnabled').checked
+      syncApiSwitch()
+    }
+    $('addModelBtn').onclick = () => {
+      policyState.models.push({
+        id: 'model-' + Date.now().toString(36),
+        alias: 'โมเดลใหม่',
+        model: '',
+        provider: 'openai-compatible',
+        baseUrl: '',
+        apiKey: ''
+      })
+      openDrawer(policyState.models.length - 1)
+    }
+    $('addRouteBtn').onclick = () => {
+      const from = $('composeFrom').value
+      const to = $('composeTo').value
+      if (!from) {
+        $('policySaveStatus').textContent = 'เลือกโมเดลต้นทางก่อน'
+        return
+      }
+      if (!to) {
+        $('policySaveStatus').textContent = 'เลือกโมเดลปลายทางก่อน'
+        return
+      }
+      policyState.routeList = policyState.routeList.filter((r) => r.from !== from)
+      policyState.routeList.push({
+        from,
+        mode: from === to ? 'pass' : 'map',
+        toId: from === to ? '' : to
+      })
+      policyState.routes = listToRoutes(policyState.routeList)
+      renderRouteEditor()
+      $('policySaveStatus').textContent = 'เพิ่มเส้นทางแล้ว — กด Push ไปแอปเพื่อบันทึก'
+    }
+    $('drawerClose').onclick = () => closeDrawer()
+    $('drawerSave').onclick = () => {
+      const i = Number($('drawerIndex').value)
+      if (i < 0) return
+      policyState.models[i] = {
+        ...policyState.models[i],
+        alias: $('dAlias').value,
+        id: $('dId').value,
+        model: $('dModel').value,
+        provider: $('dProvider').value,
+        baseUrl: $('dBaseUrl').value,
+        apiKey: $('dApiKey').value
+      }
+      closeDrawer()
+      fillComposeSelects()
+    }
+    $('drawerDelete').onclick = () => {
+      const i = Number($('drawerIndex').value)
+      if (i < 0) return
+      const id = policyState.models[i]?.id
+      policyState.models.splice(i, 1)
+      policyState.routeList = policyState.routeList.filter((r) => r.from !== id && r.toId !== id)
+      policyState.routes = listToRoutes(policyState.routeList)
+      closeDrawer()
+      renderRouteEditor()
+    }
+    $('modelDrawer').addEventListener('click', (e) => {
+      if (e.target === $('modelDrawer')) closeDrawer()
+    })
+
+    $('policySave').onclick = () => void savePolicy()
+    $('policyReload').onclick = () => void loadPolicy()
+    $('policyKill').onclick = () => {
+      $('policyEnabled').checked = false
+      syncApiSwitch()
+      void savePolicy({ enabled: false })
+    }
+    $('policyToken').addEventListener('change', () => {
+      const t = $('policyToken').value.trim()
+      if (t) localStorage.setItem('ak_policy_token', t)
+    })
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+      const ws = new WebSocket(`${proto}://${location.host}/ws`)
+      ws.onopen = () => { $('dot').classList.add('on'); $('conn').textContent = 'live' }
+      ws.onclose = () => { $('dot').classList.remove('on'); $('conn').textContent = 'reconnect…'; setTimeout(connect, 1500) }
+      ws.onerror = () => ws.close()
+      ws.onmessage = (msg) => {
+        try {
+          const data = JSON.parse(msg.data)
+          if (data.type === 'hello') {
+            renderSummary(data.summary)
+            if (data.policy) fillPolicyForm(data.policy)
+            const evs = data.events || []
+            if (evs.length) evs.slice().reverse().forEach(prependEvent)
+            else ensureFeedMode(false)
+          } else if (data.type === 'summary') renderSummary(data.summary)
+          else if (data.type === 'event') prependEvent(data.event)
+          else if (data.type === 'policy') fillPolicyForm(data.policy)
+        } catch {}
+      }
+    }
+
+    ensureFeedMode(false)
+    fetch('/api/summary').then((r) => r.json()).then(renderSummary).catch(() => {})
+    void loadPolicy()
+    connect()
+  </script>
+</body>
+</html>

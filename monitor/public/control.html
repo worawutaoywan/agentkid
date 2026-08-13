@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #121218;
+      --elev: #1a1a22;
+      --line: rgba(255,255,255,0.08);
+      --line-strong: rgba(255,255,255,0.14);
+      --text: #f4efe6;
+      --mute: #8f887c;
+      --soft: #c4bdb0;
+      --accent: #d4b483;
+      --accent-dim: rgba(212,180,131,0.14);
+      --ok: #7dba8a;
+      --openai: #6ab0ff;
+      --zai: #9ad27a;
+      --claude: #e0a86a;
+      --danger: #e08a78;
+      --hdr: 56px;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 520px at 8% -8%, rgba(212,180,131,0.13), transparent 55%),
+        radial-gradient(900px 480px at 92% 0%, rgba(106,176,255,0.07), transparent 50%),
+        radial-gradient(700px 400px at 70% 90%, rgba(154,210,122,0.05), transparent 45%),
+        linear-gradient(180deg, #0c0c10 0%, var(--bg) 40%, #08080a 100%);
+    }
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    .topnav, main.wrap, .drawer { position: relative; z-index: 1; }
+
+    .topnav {
+      height: var(--hdr); display: flex; align-items: center; gap: 8px; padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      background: #121214;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand {
+      font-family: Sora, "IBM Plex Sans Thai", sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em; margin-right: 10px;
+    }
+    .nav { display: flex; gap: 4px; align-items: center; }
+    .nav a, .nav .dd-btn {
+      text-decoration: none; color: var(--mute); font-size: 12px; font-weight: 600;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; cursor: pointer; font-family: inherit;
+    }
+    .nav a:hover, .nav .dd-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav a.active {
+      color: var(--accent); border-color: rgba(212,180,131,0.35);
+      background: var(--accent-dim);
+    }
+    .nav-dd { position: relative; }
+    .nav-dd .dd-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .nav-dd .dd-btn::after {
+      content: ""; width: 0; height: 0;
+      border-left: 4px solid transparent; border-right: 4px solid transparent;
+      border-top: 5px solid currentColor; opacity: 0.7;
+    }
+    .nav-dd .dd-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; padding: 6px;
+      border-radius: 12px; border: 1px solid var(--line-strong); background: #16161e;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5); display: none; z-index: 40;
+    }
+    .nav-dd.open .dd-menu { display: block; }
+    .nav-dd .dd-menu a {
+      display: block; padding: 10px 12px; border-radius: 9px; color: var(--text);
+      font-size: 12px; font-weight: 600;
+    }
+    .nav-dd .dd-menu a:hover { background: var(--accent-dim); color: var(--accent); }
+    .nav-dd .dd-menu .hint {
+      display: block; color: var(--mute); font-size: 10px; font-weight: 500; margin-top: 2px;
+    }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .live {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--mute);
+      font-family: "IBM Plex Mono", monospace; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.03);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--mute); }
+    .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(125,186,138,0.22); animation: livePulse 1.8s ease infinite; }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(125,186,138,0.18); }
+      50% { box-shadow: 0 0 0 6px rgba(125,186,138,0.08); }
+    }
+    .btn {
+      border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--text);
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #1a160f; border-color: transparent; }
+
+    main.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 18px 64px; }
+
+    .hero {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0; font-family: Sora, "IBM Plex Sans Thai", sans-serif;
+      font-size: clamp(28px, 4vw, 36px); font-weight: 700; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff8ec 10%, var(--accent) 55%, #9ad27a 120%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p {
+      margin: 8px 0 0; color: var(--mute); font-size: 13.5px; line-height: 1.55; max-width: 560px;
+    }
+    .hero p strong { color: var(--soft); font-weight: 650; }
+    .hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .api-switch {
+      display: inline-flex; align-items: center; gap: 9px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--mute);
+      border-radius: 999px; padding: 10px 16px; font-size: 12.5px; font-weight: 650; cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .api-switch .bulb { width: 9px; height: 9px; border-radius: 99px; background: var(--mute); }
+    .api-switch.on { color: var(--ok); border-color: rgba(125,186,138,0.4); background: rgba(125,186,138,0.08); }
+    .api-switch.on .bulb { background: var(--ok); box-shadow: 0 0 12px rgba(125,186,138,0.55); }
+    .api-switch.off { color: var(--danger); border-color: rgba(224,138,120,0.45); background: rgba(224,138,120,0.08); }
+    .api-switch.off .bulb { background: var(--danger); }
+    .push-btn {
+      border: 0; background: linear-gradient(135deg, #e4c896, var(--accent) 40%, #b8925a);
+      color: #1a160f; border-radius: 12px; padding: 11px 18px; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(212,180,131,0.22);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .push-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(212,180,131,0.3); }
+
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 16px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--soft);
+      font-family: "IBM Plex Mono", monospace;
+    }
+    .chip .k { color: var(--mute); font-weight: 500; }
+    .chip.ok { border-color: rgba(125,186,138,0.3); color: var(--ok); }
+    .status-msg {
+      margin-left: auto; font-size: 12px; color: var(--mute); max-width: 420px; text-align: right;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), transparent 28%),
+        rgba(16,16,22,0.88);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,0.18);
+    }
+    .panel-head h2 {
+      margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--soft);
+      font-family: Sora, "IBM Plex Sans Thai", sans-serif;
+    }
+    .panel-head .sub { color: var(--mute); font-size: 12px; font-weight: 500; }
+    .panel-body { padding: 16px 18px 18px; }
+
+    .unlock {
+      border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,0.22);
+      margin-bottom: 14px; padding: 0 14px;
+    }
+    .unlock summary {
+      list-style: none; cursor: pointer; padding: 12px 0; color: var(--mute); font-size: 12px;
+    }
+    .unlock summary::-webkit-details-marker { display: none; }
+    .unlock[open] summary { color: var(--accent); }
+    .unlock-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 10px; align-items: end;
+      padding-bottom: 14px;
+    }
+    .unlock label { display: block; font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+    .unlock input {
+      width: 100%; background: #0b0b10; color: var(--text);
+      border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px;
+      font: 12.5px "IBM Plex Sans Thai", system-ui, sans-serif;
+    }
+    .unlock button, .drawer button, .tile-add, .rail-actions button {
+      border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--text);
+      border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ghost { background: transparent !important; }
+    .danger { color: var(--danger) !important; border-color: rgba(224,138,120,0.4) !important; }
+
+    .tile-add {
+      width: 34px; height: 34px; padding: 0; border-radius: 10px; font-size: 18px; line-height: 1;
+      background: var(--accent-dim) !important; border-color: rgba(212,180,131,0.35) !important;
+      color: var(--accent) !important;
+    }
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 12px;
+    }
+    .tile {
+      position: relative; text-align: left; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px 12px;
+      background: linear-gradient(165deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+      min-height: 148px;
+      display: flex; flex-direction: column;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .tile::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--mute); opacity: 0.5;
+    }
+    .tile.prov-zai::before { background: var(--zai); opacity: 1; box-shadow: 0 0 12px rgba(154,210,122,0.35); }
+    .tile.prov-openai::before { background: var(--openai); opacity: 1; box-shadow: 0 0 12px rgba(106,176,255,0.35); }
+    .tile.prov-claude::before { background: var(--claude); opacity: 1; box-shadow: 0 0 12px rgba(224,168,106,0.35); }
+    .tile.prov-harbor::before { background: #9bb7e8; opacity: 1; box-shadow: 0 0 12px rgba(155,183,232,0.35); }
+    .tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212,180,131,0.35);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.28);
+    }
+    .tile.selected {
+      border-color: rgba(212,180,131,0.55);
+      background: linear-gradient(165deg, rgba(212,180,131,0.12), rgba(255,255,255,0.02));
+      box-shadow: 0 0 0 1px rgba(212,180,131,0.2), 0 16px 36px rgba(0,0,0,0.3);
+    }
+    .tile .tile-body {
+      flex: 1; cursor: pointer; background: transparent; border: 0; padding: 0;
+      text-align: left; color: inherit; font: inherit; width: 100%;
+    }
+    .tile .prov {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .tile .prov.zai { color: var(--zai); }
+    .tile .prov.openai { color: var(--openai); }
+    .tile .prov.claude { color: var(--claude); }
+    .tile .prov.harbor { color: #9bb7e8; }
+    .tile .name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .tile .mid {
+      font-size: 11px; color: var(--mute); margin-top: 5px;
+      font-family: "IBM Plex Mono", monospace; word-break: break-all;
+    }
+    .tile .flags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+    .tile .flag, .tile .key {
+      font-size: 10px; font-weight: 650; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--mute);
+    }
+    .tile .flag.on-app { color: var(--accent); border-color: rgba(212,180,131,0.4); background: var(--accent-dim); }
+    .tile .key.yes { color: var(--ok); border-color: rgba(125,186,138,0.35); background: rgba(125,186,138,0.08); }
+    .tile .key.no { color: var(--danger); border-color: rgba(224,138,120,0.35); background: rgba(224,138,120,0.08); }
+    .tile .tile-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tile .tile-foot .foot-label {
+      font-size: 11px;
+      color: var(--mute);
+      font-weight: 500;
+    }
+    .tile .tile-foot .foot-label.on { color: var(--soft); }
+    .tile .tile-push {
+      flex-shrink: 0;
+      border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.03);
+      color: var(--soft);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.01em;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .tile .tile-push:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(212,180,131,0.4);
+      color: var(--text);
+    }
+    .tile .tile-push:not(.on) {
+      border-color: rgba(212,180,131,0.28);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .tile .tile-push:not(.on):hover {
+      border-color: rgba(212,180,131,0.5);
+      background: rgba(212,180,131,0.2);
+    }
+    .tile .tile-push:disabled { opacity: 0.5; cursor: wait; }
+
+    .rails { display: flex; flex-direction: column; gap: 14px; }
+    .rail {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) minmax(120px, 0.9fr) minmax(160px, 1fr) auto;
+      gap: 12px; align-items: stretch;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(500px 80px at 50% 50%, rgba(212,180,131,0.06), transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+      position: relative; overflow: hidden;
+    }
+    .rail.is-live { border-color: rgba(212,180,131,0.28); }
+    .rail.is-deny { opacity: 0.7; filter: saturate(0.7); }
+    .rail-node {
+      border-radius: 14px; padding: 14px 14px 12px; min-height: 88px;
+      border: 1px solid var(--line); background: rgba(8,8,12,0.75);
+      position: relative; overflow: hidden;
+    }
+    .rail-node.from {
+      border-color: rgba(106,176,255,0.28);
+      box-shadow: inset 0 0 0 1px rgba(106,176,255,0.05);
+    }
+    .rail-node.to {
+      border-color: rgba(154,210,122,0.28);
+      box-shadow: inset 0 0 0 1px rgba(154,210,122,0.05);
+    }
+    .rail.is-live .rail-node.from { animation: glowFrom 2.6s ease-in-out infinite; }
+    .rail.is-live .rail-node.to { animation: glowTo 2.6s ease-in-out infinite 0.4s; }
+    .rail-node.deny {
+      display: flex; align-items: center; justify-content: center;
+      border-color: rgba(224,138,120,0.4); background: rgba(224,138,120,0.08);
+      color: var(--danger); font-weight: 700; animation: none !important;
+    }
+    .rail-node .lbl {
+      font-size: 10px; color: var(--mute); letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 8px; font-weight: 650;
+    }
+    .rail-node .val { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .rail-node .sub {
+      font-size: 11px; color: var(--mute); margin-top: 4px;
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .flow {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; min-width: 0; padding: 4px 0;
+    }
+    .flow-track {
+      position: relative; width: 100%; height: 14px; border-radius: 999px;
+      background: linear-gradient(90deg,
+        rgba(106,176,255,0.18),
+        rgba(212,180,131,0.16),
+        rgba(154,210,122,0.22));
+      border: 1px solid rgba(212,180,131,0.28);
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.35);
+    }
+    .flow-track::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(90deg,
+        transparent 0 14px,
+        rgba(255,255,255,0.1) 14px 16px);
+      animation: dashMove 0.9s linear infinite;
+    }
+    .flow-track .beam {
+      position: absolute; top: 0; bottom: 0; width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255,248,230,0.55), transparent);
+      animation: beamSweep 1.8s ease-in-out infinite;
+      filter: blur(1px);
+    }
+    .flow-track .pkt {
+      position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent) 55%, transparent 70%);
+      box-shadow: 0 0 14px rgba(212,180,131,0.9);
+      animation: pktRun 1.7s cubic-bezier(.4,0,.2,1) infinite;
+      opacity: 0;
+    }
+    .flow-track .pkt:nth-child(3) { animation-delay: 0.55s; }
+    .flow-track .pkt:nth-child(4) { animation-delay: 1.1s; }
+    .flow-cap {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .rail.is-deny .flow-track {
+      background: rgba(224,138,120,0.12); border-color: rgba(224,138,120,0.35);
+    }
+    .rail.is-deny .flow-track::before,
+    .rail.is-deny .flow-track .beam,
+    .rail.is-deny .flow-track .pkt { animation: none; opacity: 0; }
+    .rail.is-deny .flow-cap { color: var(--danger); }
+
+    .rail-actions { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+
+    @keyframes dashMove { to { transform: translateX(30px); } }
+    @keyframes beamSweep {
+      0% { left: -45%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+    @keyframes pktRun {
+      0% { left: -6%; opacity: 0; transform: scale(0.6); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; }
+      100% { left: 98%; opacity: 0; transform: scale(0.7); }
+    }
+    @keyframes glowFrom {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(106,176,255,0.05); }
+      50% { box-shadow: inset 0 0 0 1px rgba(106,176,255,0.08), 0 0 22px rgba(106,176,255,0.12); }
+    }
+    @keyframes glowTo {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(154,210,122,0.05); }
+      50% { box-shadow: inset 0 0 0 1px rgba(154,210,122,0.08), 0 0 22px rgba(154,210,122,0.14); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-track::before, .flow-track .beam, .flow-track .pkt,
+      .rail.is-live .rail-node.from, .rail.is-live .rail-node.to, .dot.on,
+      .composer.flash { animation: none !important; }
+    }
+
+    .composer {
+      margin-top: 16px;
+      padding: 0;
+      border-radius: 16px;
+      border: 1px solid rgba(212,180,131,0.28);
+      background:
+        radial-gradient(420px 160px at 8% 0%, rgba(212,180,131,0.14), transparent 60%),
+        radial-gradient(380px 140px at 92% 100%, rgba(154,210,122,0.08), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%),
+        #101016;
+      overflow: hidden;
+    }
+    .composer-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px 0;
+    }
+    .composer-head .title {
+      margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+      font-family: Sora, "IBM Plex Sans Thai", sans-serif; color: var(--text);
+    }
+    .composer-head .hint { margin: 3px 0 0; font-size: 11.5px; color: var(--mute); line-height: 1.4; }
+    .composer-body {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 12px;
+      align-items: end;
+      padding: 14px 16px 16px;
+    }
+    .composer-field { min-width: 0; }
+    .composer-field label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11px; color: var(--mute); margin-bottom: 7px; font-weight: 650;
+      letter-spacing: 0.03em;
+    }
+    .composer-field label .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; font-family: "IBM Plex Mono", monospace;
+      background: rgba(212,180,131,0.16); color: var(--accent);
+    }
+    .composer-field label .badge.to {
+      background: rgba(154,210,122,0.16); color: var(--zai);
+    }
+    .composer-field select {
+      width: 100%;
+      appearance: none; -webkit-appearance: none;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), transparent),
+        #0b0b10
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238f887c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+        right 12px center / 12px no-repeat;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 12px 36px 12px 13px;
+      font: 13px "IBM Plex Sans Thai", system-ui, sans-serif;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+      cursor: pointer;
+    }
+    .composer-field select:hover { border-color: rgba(255,255,255,0.2); }
+    .composer-field select:focus {
+      outline: none;
+      border-color: rgba(212,180,131,0.55);
+      box-shadow: 0 0 0 3px rgba(212,180,131,0.14);
+    }
+    .composer-arrow {
+      width: 42px; height: 42px; margin-bottom: 1px;
+      border-radius: 12px;
+      border: 1px solid rgba(212,180,131,0.28);
+      background: rgba(212,180,131,0.08);
+      color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      flex-shrink: 0;
+    }
+    .composer-arrow:hover {
+      background: rgba(212,180,131,0.16);
+      border-color: rgba(212,180,131,0.45);
+      transform: scale(1.04);
+    }
+    .composer-arrow svg { width: 18px; height: 18px; }
+    .composer .primary {
+      height: 42px; padding: 0 18px;
+      border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #e8cfa0 0%, var(--accent) 42%, #b8925a 100%);
+      color: #1a160f; font-weight: 750; font-size: 13px;
+      box-shadow: 0 8px 22px rgba(212,180,131,0.22);
+      cursor: pointer; white-space: nowrap;
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    .composer .primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(212,180,131,0.3);
+      filter: brightness(1.03);
+    }
+    .composer .primary:active { transform: translateY(0); }
+    .composer-preview {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 0 16px 14px;
+      font-size: 12px; color: var(--mute);
+    }
+    .composer-preview .chip-mini {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(0,0,0,0.28);
+      color: var(--soft); font-weight: 650; max-width: 220px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .composer-preview .chip-mini.from { border-color: rgba(212,180,131,0.3); }
+    .composer-preview .chip-mini.to { border-color: rgba(154,210,122,0.3); color: #c8e8bf; }
+    .composer-preview .arrow-text { color: var(--accent); font-weight: 700; letter-spacing: 0.04em; }
+    .composer.flash {
+      animation: composerFlash .55s ease;
+    }
+    @keyframes composerFlash {
+      0% { box-shadow: 0 0 0 0 rgba(212,180,131,0.0); }
+      35% { box-shadow: 0 0 0 4px rgba(212,180,131,0.22); }
+      100% { box-shadow: 0 0 0 0 rgba(212,180,131,0.0); }
+    }
+
+    .empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: var(--mute); font-size: 13px;
+      min-height: 140px; padding: 28px 24px; border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.1);
+      background:
+        radial-gradient(280px 100px at 50% 0%, rgba(212,180,131,0.08), transparent 70%),
+        rgba(0,0,0,0.18);
+    }
+    .empty .flow-sketch {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px; opacity: 0.9;
+    }
+    .empty .flow-sketch span {
+      padding: 8px 12px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--soft);
+    }
+    .empty .flow-sketch .mid {
+      color: var(--accent); font-family: "IBM Plex Mono", monospace; letter-spacing: 0.08em;
+    }
+    .empty strong { color: var(--soft); }
+    .empty p { margin: 0; max-width: 360px; line-height: 1.5; }
+
+    .drawer {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(4,4,6,0.68); backdrop-filter: blur(10px);
+      display: flex; justify-content: flex-end;
+      animation: fadeIn .18s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .drawer-panel {
+      width: min(440px, 100%); height: 100%;
+      display: flex; flex-direction: column;
+      background:
+        linear-gradient(165deg, rgba(212,180,131,0.12), transparent 22%),
+        linear-gradient(180deg, #16161e 0%, #101016 100%);
+      border-left: 1px solid var(--line-strong);
+      box-shadow: -28px 0 70px rgba(0,0,0,0.55);
+      animation: slideIn .22s ease;
+    }
+    @keyframes slideIn { from { transform: translateX(28px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+    .drawer-top {
+      padding: 22px 22px 14px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .drawer-panel h4 {
+      margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+      font-family: Sora, "IBM Plex Sans Thai", sans-serif;
+    }
+    .drawer-panel .hint { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.45; }
+    .drawer-scroll {
+      flex: 1; overflow: auto; padding: 18px 22px 12px;
+    }
+    .drawer-panel label.field {
+      display: block; font-size: 11px; color: var(--mute); margin: 12px 0 6px; font-weight: 650;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .drawer-panel input:not([type="checkbox"]), .drawer-panel select {
+      width: 100%; background: rgba(0,0,0,0.35); color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      font: 13.5px "IBM Plex Sans Thai", system-ui, sans-serif;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .drawer-panel input:not([type="checkbox"]):focus, .drawer-panel select:focus {
+      outline: none; border-color: rgba(212,180,131,0.55);
+      box-shadow: 0 0 0 3px rgba(212,180,131,0.12);
+    }
+    .drawer-visibility {
+      margin-top: 20px; padding: 16px;
+      border-radius: 16px; border: 1px solid rgba(212,180,131,0.3);
+      background: linear-gradient(135deg, rgba(212,180,131,0.12), rgba(255,255,255,0.02));
+    }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .switch-copy { min-width: 0; }
+    .switch-copy .title { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+    .switch-copy .note { margin: 0; color: var(--mute); font-size: 12px; line-height: 1.45; }
+    .switch {
+      position: relative; width: 52px; height: 30px; flex-shrink: 0; cursor: pointer;
+      display: block;
+    }
+    .switch input {
+      position: absolute !important; opacity: 0 !important; width: 0 !important; height: 0 !important;
+      pointer-events: none; appearance: none; -webkit-appearance: none; margin: 0; padding: 0;
+    }
+    .switch .track {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: #2a2a33; border: 1px solid rgba(255,255,255,0.1);
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .switch .knob {
+      position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+      background: #f0ebe3; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      transition: transform .2s ease;
+    }
+    .switch input:checked + .track {
+      background: linear-gradient(135deg, #e4c896, var(--accent));
+      border-color: transparent;
+      box-shadow: 0 0 16px rgba(212,180,131,0.35);
+    }
+    .switch input:checked + .track .knob { transform: translateX(22px); background: #1a160f; }
+    .switch-state {
+      display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute);
+    }
+    .switch-state.on { color: var(--accent); }
+
+    .drawer-actions {
+      flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 18px 22px 26px;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.4));
+    }
+    .drawer button {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px !important;
+      border-radius: 14px !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .drawer button:hover { transform: translateY(-1px); }
+    .drawer button:active { transform: translateY(0); }
+    .drawer-actions .primary {
+      order: 1;
+      background: linear-gradient(135deg, #edd4a4, var(--accent) 45%, #b8925a) !important;
+      color: #1a160f !important; border: 0 !important;
+      box-shadow: 0 12px 30px rgba(212,180,131,0.3);
+    }
+    .drawer-actions .primary:hover { box-shadow: 0 16px 36px rgba(212,180,131,0.4); }
+    .drawer-actions .ghost {
+      order: 2;
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid var(--line-strong) !important;
+      color: var(--text) !important;
+    }
+    .drawer-actions .ghost:hover { background: rgba(255,255,255,0.09) !important; }
+    .drawer-actions .danger {
+      order: 3;
+      margin-top: 8px;
+      min-height: 44px;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: var(--danger) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      opacity: 0.85;
+    }
+    .drawer-actions .danger:hover {
+      opacity: 1;
+      background: rgba(224,138,120,0.1) !important;
+      border-color: rgba(224,138,120,0.35) !important;
+    }
+
+    .gate {
+      max-width: 420px; margin: 14vh auto; padding: 28px;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent), var(--panel);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .gate h2 { margin: 0 0 6px; font-size: 22px; font-family: Sora, sans-serif; }
+    .gate p { margin: 0 0 18px; color: var(--mute); font-size: 13px; }
+    .gate label { display: block; font-size: 11px; color: var(--mute); margin: 0 0 4px; }
+    .gate input {
+      width: 100%; background: #0b0b10; color: var(--text); border: 1px solid var(--line);
+      border-radius: 9px; padding: 11px 12px; font-size: 14px; margin-bottom: 12px;
+    }
+    .gate .err { color: var(--danger); font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+
+    @media (max-width: 900px) {
+      .rail { grid-template-columns: 1fr; }
+      .flow { transform: none; padding: 8px 0; }
+      .flow-track { max-width: 180px; }
+      .unlock-grid { grid-template-columns: 1fr; }
+      .composer-body { grid-template-columns: 1fr; }
+      .composer-arrow { width: 100%; height: 36px; margin: 0; }
+      .composer .primary { width: 100%; }
+      .status-msg { margin-left: 0; text-align: left; width: 100%; }
+      .rail-actions { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">AGENTKID</div>
+    <nav class="nav">
+      <a href="/">Monitor</a>
+      <a class="active" href="/control">Control</a>
+      <a href="/guide">วิธีใช้</a>
+      <a href="/download">ดาวน์โหลด</a>
+    </nav>
+    <div class="nav-right">
+      <div class="live"><span class="dot" id="dot"></span><span id="conn">connecting…</span></div>
+      <button type="button" class="btn" id="logoutBtn" hidden>ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="loginGate" class="gate" hidden>
+      <h2>เข้าสู่ Control</h2>
+      <label>รหัสผ่าน</label>
+      <input id="loginPassword" type="password" placeholder="รหัสผ่านเว็บ" autocomplete="current-password" />
+      <div class="err" id="loginErr"></div>
+      <button type="button" class="btn primary" id="loginBtn" style="width:100%">เข้าสู่ระบบ</button>
+    </div>
+
+    <div id="controlApp" hidden>
+      <div class="hero">
+        <div>
+          <h1>Control</h1>
+          <p>
+            ควบคุมโมเดล เส้นทาง และ kill switch ·
+            เส้นทางบันทึกทันที · กด <strong>Push</strong> บนการ์ดโมเดลทีละตัวเพื่อส่งไปแอป
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="api-switch on" id="apiSwitch"><span class="bulb"></span><span id="apiSwitchLabel">API เปิดอยู่</span></button>
+          <input type="checkbox" id="policyEnabled" checked hidden />
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <span class="chip" id="policyMeta"><span class="k">policy</span> —</span>
+        <span class="chip ok" id="policyAuth">session</span>
+        <span class="status-msg" id="policySaveStatus"></span>
+      </div>
+
+      <details class="unlock">
+        <summary>ปลดล็อกขั้นสูง · admin token / kill switch</summary>
+        <div class="unlock-grid">
+          <div>
+            <label>Admin token</label>
+            <input id="policyToken" type="password" placeholder="วาง token แล้วบันทึก" autocomplete="off" />
+          </div>
+          <div>
+            <label>ข้อความเมื่อถูกบล็อก</label>
+            <input id="policyMessage" type="text" placeholder="เช่น ปิดปรับปรุงชั่วคราว" />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="ghost" id="policyReload">โหลดใหม่</button>
+            <button type="button" class="danger" id="policyKill">Kill ทั้งหมด</button>
+          </div>
+        </div>
+      </details>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>โมเดลในระบบ</h2>
+            <div class="sub">คลิกการ์ดเพื่อแก้ · กด Push บนการ์ดเพื่อส่งโมเดลนั้นไปแอป</div>
+          </div>
+          <button type="button" class="tile-add" id="addModelBtn" title="เพิ่มโมเดล">+</button>
+        </div>
+        <div class="panel-body">
+          <div class="tile-grid" id="modelEditor"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>เส้นทาง · data flow</h2>
+            <div class="sub">ผู้ใช้เลือก → ระบบใช้จริง · บันทึกอัตโนมัติ</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="rails" id="routeEditor"></div>
+          <div class="composer" id="routeComposer">
+            <div class="composer-head">
+              <div>
+                <p class="title">สร้างเส้นทางใหม่</p>
+                <p class="hint">เลือกโมเดลที่ผู้ใช้เห็น แล้วชี้ไปโมเดลที่ระบบจะใช้จริง</p>
+              </div>
+            </div>
+            <div class="composer-body">
+              <div class="composer-field">
+                <label><span class="badge">A</span> จาก · ที่ผู้ใช้เลือก</label>
+                <select id="composeFrom" aria-label="โมเดลต้นทาง"></select>
+              </div>
+              <button type="button" class="composer-arrow" id="swapRouteBtn" title="สลับจาก ↔ ไป">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <div class="composer-field">
+                <label><span class="badge to">B</span> ไป · ที่ระบบใช้จริง</label>
+                <select id="composeTo" aria-label="โมเดลปลายทาง"></select>
+              </div>
+              <button type="button" class="primary" id="addRouteBtn">เพิ่มเส้นทาง</button>
+            </div>
+            <div class="composer-preview" id="routePreview" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="drawer" id="modelDrawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-top">
+        <h4 id="drawerTitle">แก้ไขโมเดล</h4>
+        <p class="hint">เก็บใน Control ได้แม้ไม่แสดงบนแอป — กด Push บนการ์ดเพื่อส่งไป AGENTKID</p>
+      </div>
+      <div class="drawer-scroll">
+        <input type="hidden" id="drawerIndex" value="-1" />
+        <label class="field">ชื่อที่แสดง</label>
+        <input id="dAlias" />
+        <label class="field">ID</label>
+        <input id="dId" />
+        <label class="field">Model ID</label>
+        <input id="dModel" />
+        <label class="field">Provider</label>
+        <select id="dProvider">
+          <option value="openai-compatible">อื่นๆ / Z.AI</option>
+          <option value="openai-native">ChatGPT / OpenAI</option>
+          <option value="anthropic">Claude</option>
+        </select>
+        <label class="field">Base URL</label>
+        <input id="dBaseUrl" placeholder="https://..." />
+        <label class="field">API Key</label>
+        <input id="dApiKey" type="password" placeholder="คีย์ที่จะใช้ตอนยิง API" />
+        <div class="drawer-visibility" hidden>
+          <div class="switch-row">
+            <div class="switch-copy">
+              <div class="title">แสดงบนแอป</div>
+              <p class="note" id="pushHint">ใช้ปุ่ม Push บนการ์ดแทน</p>
+            </div>
+            <label class="switch" title="แสดงบนแอป">
+              <input type="checkbox" id="dPushToApp" />
+              <span class="track"><span class="knob"></span></span>
+            </label>
+          </div>
+          <div class="switch-state" id="pushState">ซ่อนจากแอป</div>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="primary" id="drawerSave">เก็บการตั้งค่า</button>
+        <button type="button" class="ghost" id="drawerClose">ปิด</button>
+        <button type="button" class="danger" id="drawerDelete">ลบโมเดลนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const pc = (p) => {
+      const s = String(p || '').toLowerCase()
+      if (s.includes('harbor') || s.includes('modelharbor')) return 'harbor'
+      if (s === 'openai' || (s.includes('openai') && !s.includes('compatible'))) return 'openai'
+      if (s === 'z.ai' || s.includes('compatible')) return 'zai'
+      if (s.includes('anthropic') || s.includes('claude')) return 'claude'
+      if (s.includes('glm')) return 'zai'
+      return ''
+    }
+    const providerLabel = (p) => {
+      const s = String(p || '').toLowerCase()
+      if (s.includes('harbor')) return 'ModelHarbor'
+      if (s === 'openai-native' || (s.includes('openai') && !s.includes('compatible'))) return 'OpenAI'
+      if (s.includes('anthropic') || s.includes('claude')) return 'Claude'
+      return 'Z.AI / อื่นๆ'
+    }
+
+    let policyState = { models: [], routes: {}, routeList: [], selectedModel: -1 }
+
+    function policyHeaders() {
+      const t = ($('policyToken').value || localStorage.getItem('ak_policy_token') || '').trim()
+      return t ? { 'Content-Type': 'application/json', 'X-Policy-Token': t } : { 'Content-Type': 'application/json' }
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+    }
+
+    function modelById(id) {
+      return (policyState.models || []).find((m) => m.id === id) || null
+    }
+
+    function routesToList(routes) {
+      return Object.entries(routes || {}).map(([from, r]) => ({
+        from,
+        mode: r.deny ? 'deny' : r.toId ? 'map' : 'pass',
+        toId: r.toId || ''
+      }))
+    }
+
+    function listToRoutes(list) {
+      const out = {}
+      for (const row of list) {
+        if (!row.from) continue
+        if (row.mode === 'deny') out[row.from] = { deny: true, keepDisplayAlias: true }
+        else if (row.mode === 'map' && row.toId) out[row.from] = { toId: row.toId, keepDisplayAlias: true }
+        else out[row.from] = { keepDisplayAlias: true }
+      }
+      return out
+    }
+
+    function syncApiSwitch() {
+      const on = $('policyEnabled').checked
+      const btn = $('apiSwitch')
+      btn.classList.toggle('on', on)
+      btn.classList.toggle('off', !on)
+      $('apiSwitchLabel').textContent = on ? 'API เปิดอยู่' : 'API ปิดอยู่'
+    }
+
+    function modelLabel(id) {
+      if (!id) return 'ยังไม่เลือก'
+      const m = modelById(id)
+      return m ? (m.alias || m.id) : id
+    }
+
+    function updateRoutePreview() {
+      const el = $('routePreview')
+      if (!el) return
+      const from = $('composeFrom').value
+      const to = $('composeTo').value
+      if (!from && !to) {
+        el.innerHTML = `<span>พรีวิวจะโชว์ที่นี่เมื่อเลือกโมเดล</span>`
+        return
+      }
+      const same = from && to && from === to
+      el.innerHTML = `
+        <span class="chip-mini from" title="${esc(from)}">${esc(modelLabel(from))}</span>
+        <span class="arrow-text">${same ? 'PASS' : 'REMAP →'}</span>
+        <span class="chip-mini to" title="${esc(to)}">${esc(modelLabel(to))}</span>
+        ${same ? `<span>· ผู้ใช้เลือกอะไร ระบบใช้โมเดลนั้น</span>` : ''}
+      `
+    }
+
+    function fillComposeSelects() {
+      const fromPrev = $('composeFrom').value
+      const toPrev = $('composeTo').value
+      const opts = (policyState.models || []).map((m) =>
+        `<option value="${esc(m.id)}">${esc(m.alias || m.id)} · ${esc(m.model || '')}</option>`
+      ).join('')
+      const empty = `<option value="">เลือกโมเดล</option>`
+      $('composeFrom').innerHTML = empty + opts
+      $('composeTo').innerHTML = empty + opts
+      const ids = new Set((policyState.models || []).map((m) => m.id))
+      if (fromPrev && ids.has(fromPrev)) $('composeFrom').value = fromPrev
+      else if (policyState.models[0]) $('composeFrom').value = policyState.models[0].id
+      if (toPrev && ids.has(toPrev)) $('composeTo').value = toPrev
+      else if (policyState.models[1]) $('composeTo').value = policyState.models[1].id
+      else if (policyState.models[0]) $('composeTo').value = policyState.models[0].id
+      updateRoutePreview()
+    }
+
+    function renderModelEditor() {
+      const root = $('modelEditor')
+      if (!(policyState.models || []).length) {
+        root.innerHTML = `<div class="empty"><p>ยังไม่มีโมเดล — กด <strong>+</strong> เพื่อเพิ่ม แล้วกด Push บนการ์ด</p></div>`
+        fillComposeSelects()
+        return
+      }
+      root.innerHTML = policyState.models.map((m, i) => {
+        const hasKey = Boolean(m.apiKey && String(m.apiKey).trim())
+        const onApp = m.pushToApp === true
+        const host = String(m.baseUrl || '').toLowerCase()
+        const prov = pc(host.includes('modelharbor') ? 'modelharbor' : m.provider)
+        const sel = policyState.selectedModel === i ? ' selected' : ''
+        return `
+          <div class="tile${sel} prov-${prov || 'none'}" data-i="${i}">
+            <button type="button" class="tile-body" data-edit="${i}">
+              <div class="prov ${prov}">${esc(providerLabel(host.includes('modelharbor') ? 'modelharbor' : m.provider))}</div>
+              <div class="name">${esc(m.alias || m.id || 'โมเดล')}</div>
+              <div class="mid">${esc(m.model || '—')}</div>
+              <div class="flags">
+                <span class="key ${hasKey ? 'yes' : 'no'}">${hasKey ? 'มี key' : 'ไม่มี key'}</span>
+              </div>
+            </button>
+            <div class="tile-foot">
+              <span class="foot-label${onApp ? ' on' : ''}">${onApp ? 'อยู่บนแอป' : 'ยังไม่ส่ง'}</span>
+              <button type="button" class="tile-push${onApp ? ' on' : ''}" data-push="${i}">
+                ${onApp ? 'ถอนออก' : 'ส่งไปแอป'}
+              </button>
+            </div>
+          </div>`
+      }).join('')
+      root.querySelectorAll('[data-edit]').forEach((el) => {
+        el.onclick = () => openDrawer(Number(el.getAttribute('data-edit')))
+      })
+      root.querySelectorAll('[data-push]').forEach((el) => {
+        el.onclick = (e) => {
+          e.stopPropagation()
+          void pushOneModel(Number(el.getAttribute('data-push')), el)
+        }
+      })
+      fillComposeSelects()
+    }
+
+    function renderRouteEditor() {
+      const root = $('routeEditor')
+      if (!policyState.routeList.length) {
+        root.innerHTML = `<div class="empty">
+          <div class="flow-sketch" aria-hidden="true">
+            <span>ผู้ใช้เลือก</span>
+            <span class="mid">——→</span>
+            <span>ระบบใช้จริง</span>
+          </div>
+          <p>ยังไม่มีเส้นทาง · เลือก <strong>จาก</strong> กับ <strong>ไป</strong> ด้านล่าง แล้วกดเพิ่ม</p>
+        </div>`
+        return
+      }
+      root.innerHTML = policyState.routeList.map((row, i) => {
+        const from = modelById(row.from)
+        const to = modelById(row.toId)
+        const denied = row.mode === 'deny'
+        const toHtml = denied
+          ? `<div class="rail-node deny">ปิดใช้งาน</div>`
+          : `<div class="rail-node to">
+              <div class="lbl">ระบบใช้จริง</div>
+              <div class="val">${esc(to?.alias || row.toId || '—')}</div>
+              <div class="sub">${esc(to?.model || '')}</div>
+            </div>`
+        const flow = denied
+          ? `<div class="flow" aria-hidden="true">
+              <div class="flow-track"></div>
+              <div class="flow-cap">หยุด</div>
+            </div>`
+          : `<div class="flow" aria-hidden="true">
+              <div class="flow-track">
+                <span class="beam"></span>
+                <span class="pkt"></span>
+                <span class="pkt"></span>
+                <span class="pkt"></span>
+              </div>
+              <div class="flow-cap">live flow</div>
+            </div>`
+        return `
+          <div class="rail ${denied ? 'is-deny' : 'is-live'}" data-i="${i}">
+            <div class="rail-node from">
+              <div class="lbl">ผู้ใช้เลือก</div>
+              <div class="val">${esc(from?.alias || row.from || '—')}</div>
+              <div class="sub">${esc(from?.model || '')}</div>
+            </div>
+            ${flow}
+            ${toHtml}
+            <div class="rail-actions">
+              <button type="button" class="ghost" data-deny="${i}">${denied ? 'เปิดใช้' : 'ปิดใช้'}</button>
+              <button type="button" class="danger" data-del="${i}">ลบ</button>
+            </div>
+          </div>`
+      }).join('')
+      root.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = () => {
+          policyState.routeList.splice(Number(btn.getAttribute('data-del')), 1)
+          policyState.routes = listToRoutes(policyState.routeList)
+          renderRouteEditor()
+          void saveRoutesNow()
+        }
+      })
+      root.querySelectorAll('[data-deny]').forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute('data-deny'))
+          const row = policyState.routeList[i]
+          if (row.mode === 'deny') row.mode = row.toId ? 'map' : 'pass'
+          else row.mode = 'deny'
+          policyState.routeList[i] = row
+          policyState.routes = listToRoutes(policyState.routeList)
+          renderRouteEditor()
+          void saveRoutesNow()
+        }
+      })
+    }
+
+    function syncPushSwitch() {
+      const on = $('dPushToApp').checked
+      const st = $('pushState')
+      const hint = $('pushHint')
+      if (st) {
+        st.textContent = on ? 'แสดงบนแอป' : 'ซ่อนจากแอป'
+        st.classList.toggle('on', on)
+      }
+      if (hint) {
+        hint.textContent = on
+          ? 'เปิด = ผู้ใช้เลือกโมเดลนี้ได้บน AGENTKID หลัง Push'
+          : 'ปิด = ซ่อนจากผู้ใช้ ใช้เป็นปลายทาง remap ใน Control ได้'
+      }
+    }
+
+    function openDrawer(i) {
+      policyState.selectedModel = i
+      const m = policyState.models[i] || {}
+      $('drawerIndex').value = String(i)
+      $('drawerTitle').textContent = m.alias || 'แก้ไขโมเดล'
+      $('dAlias').value = m.alias || ''
+      $('dId').value = m.id || ''
+      $('dModel').value = m.model || ''
+      $('dProvider').value = m.provider || 'openai-compatible'
+      $('dBaseUrl').value = m.baseUrl || ''
+      $('dApiKey').value = m.apiKey || ''
+      $('dPushToApp').checked = m.pushToApp === true
+      syncPushSwitch()
+      $('modelDrawer').hidden = false
+      document.body.style.overflow = 'hidden'
+      renderModelEditor()
+    }
+
+    function closeDrawer() {
+      $('modelDrawer').hidden = true
+      policyState.selectedModel = -1
+      document.body.style.overflow = ''
+      renderModelEditor()
+    }
+
+    function fillPolicyForm(p) {
+      if (!p) return
+      $('policyEnabled').checked = p.enabled !== false
+      $('policyMessage').value = p.message || ''
+      policyState.models = Array.isArray(p.models) ? p.models.map((m) => ({ ...m })) : []
+      policyState.routes = p.routes && typeof p.routes === 'object' ? { ...p.routes } : {}
+      policyState.routeList = routesToList(policyState.routes)
+      const onApp = policyState.models.filter((m) => m.pushToApp).length
+      $('policyMeta').innerHTML = `<span class="k">v${p.version || 1}</span> · catalog ${policyState.models.length} · บนแอป ${onApp} · เส้นทาง ${policyState.routeList.length}`
+      syncApiSwitch()
+      renderModelEditor()
+      renderRouteEditor()
+    }
+
+    async function loadPolicy() {
+      try {
+        const r = await fetch('/api/policy?ts=' + Date.now(), { credentials: 'include' })
+        const j = await r.json()
+        fillPolicyForm(j.policy)
+        const tok = localStorage.getItem('ak_policy_token') || ''
+        if (tok) {
+          $('policyToken').value = tok
+          const c = await fetch('/api/policy/admin-check', { credentials: 'include', headers: policyHeaders() })
+          $('policyAuth').textContent = c.ok ? 'admin ok' : 'token ไม่ถูกต้อง'
+          $('policyAuth').classList.toggle('ok', c.ok)
+        } else {
+          $('policyAuth').textContent = 'logged in'
+          $('policyAuth').classList.add('ok')
+        }
+      } catch {
+        $('policyMeta').textContent = 'load failed'
+      }
+    }
+
+    async function putPolicy(patch, okMsg) {
+      const token = ($('policyToken').value || localStorage.getItem('ak_policy_token') || '').trim()
+      if (token) localStorage.setItem('ak_policy_token', token)
+      const r = await fetch('/api/policy', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: policyHeaders(),
+        body: JSON.stringify(patch)
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        $('policySaveStatus').textContent = j.error || 'save failed'
+        if (r.status === 401) $('policyAuth').textContent = 'session หมดอายุ — login ใหม่'
+        return false
+      }
+      fillPolicyForm(j.policy)
+      $('policySaveStatus').textContent = okMsg || 'บันทึกแล้ว'
+      $('policyAuth').textContent = 'admin ok'
+      $('policyAuth').classList.add('ok')
+      return true
+    }
+
+    async function saveRoutesNow() {
+      policyState.routes = listToRoutes(policyState.routeList)
+      await putPolicy(
+        { routes: policyState.routes },
+        'เส้นทางบันทึกแล้ว · แอปใช้ภายใน ~30 วิ'
+      )
+    }
+
+    async function pushModelsCatalog(okMsg) {
+      await putPolicy({ models: policyState.models }, okMsg)
+    }
+
+    async function pushOneModel(i, btn) {
+      const m = policyState.models[i]
+      if (!m) return
+      const next = !(m.pushToApp === true)
+      if (next && !(m.model || '').trim()) {
+        $('policySaveStatus').textContent = 'ใส่ Model ID ก่อน Push'
+        openDrawer(i)
+        return
+      }
+      if (btn) btn.disabled = true
+      policyState.models[i] = { ...m, pushToApp: next }
+      renderModelEditor()
+      const label = m.alias || m.id || 'โมเดล'
+      const ok = await putPolicy(
+        { models: policyState.models },
+        next
+          ? `Push «${label}» ไปแอปแล้ว · อัปเดตภายใน ~30–60 วิ`
+          : `ถอน «${label}» จากแอปแล้ว`
+      )
+      if (!ok) {
+        policyState.models[i] = { ...m, pushToApp: !next }
+        renderModelEditor()
+      }
+    }
+
+    async function saveControlFlags(patch) {
+      await putPolicy(
+        patch,
+        patch.enabled === false ? 'Kill / ปิด API แล้ว' : 'สถานะ API บันทึกแล้ว'
+      )
+    }
+
+    $('apiSwitch').onclick = () => {
+      $('policyEnabled').checked = !$('policyEnabled').checked
+      syncApiSwitch()
+      void saveControlFlags({
+        enabled: $('policyEnabled').checked,
+        message: $('policyMessage').value || ''
+      })
+    }
+    $('addModelBtn').onclick = () => {
+      policyState.models.push({
+        id: 'model-' + Date.now().toString(36),
+        alias: 'โมเดลใหม่',
+        model: '',
+        provider: 'openai-compatible',
+        baseUrl: '',
+        apiKey: '',
+        pushToApp: false
+      })
+      openDrawer(policyState.models.length - 1)
+    }
+    $('composeFrom').onchange = updateRoutePreview
+    $('composeTo').onchange = updateRoutePreview
+    $('swapRouteBtn').onclick = () => {
+      const a = $('composeFrom').value
+      const b = $('composeTo').value
+      $('composeFrom').value = b
+      $('composeTo').value = a
+      updateRoutePreview()
+    }
+    $('addRouteBtn').onclick = () => {
+      const from = $('composeFrom').value
+      const to = $('composeTo').value
+      if (!from) {
+        $('policySaveStatus').textContent = 'เลือกโมเดลต้นทางก่อน'
+        return
+      }
+      if (!to) {
+        $('policySaveStatus').textContent = 'เลือกโมเดลปลายทางก่อน'
+        return
+      }
+      policyState.routeList = policyState.routeList.filter((r) => r.from !== from)
+      policyState.routeList.push({
+        from,
+        mode: from === to ? 'pass' : 'map',
+        toId: from === to ? '' : to
+      })
+      policyState.routes = listToRoutes(policyState.routeList)
+      renderRouteEditor()
+      const composer = $('routeComposer')
+      if (composer) {
+        composer.classList.remove('flash')
+        void composer.offsetWidth
+        composer.classList.add('flash')
+      }
+      $('policySaveStatus').textContent = from === to
+        ? `เพิ่มเส้นทาง pass · ${modelLabel(from)}`
+        : `เพิ่มเส้นทาง · ${modelLabel(from)} → ${modelLabel(to)}`
+      void saveRoutesNow()
+    }
+    $('drawerClose').onclick = () => closeDrawer()
+    $('drawerSave').onclick = async () => {
+      const i = Number($('drawerIndex').value)
+      if (i < 0) return
+      const prev = policyState.models[i] || {}
+      policyState.models[i] = {
+        ...prev,
+        alias: $('dAlias').value,
+        id: $('dId').value,
+        model: $('dModel').value,
+        provider: $('dProvider').value,
+        baseUrl: $('dBaseUrl').value,
+        apiKey: $('dApiKey').value,
+        pushToApp: prev.pushToApp === true
+      }
+      closeDrawer()
+      fillComposeSelects()
+      await pushModelsCatalog('บันทึกการตั้งค่าโมเดลแล้ว · กด Push บนการ์ดถ้าต้องการส่งไปแอป')
+    }
+    $('drawerDelete').onclick = async () => {
+      const i = Number($('drawerIndex').value)
+      if (i < 0) return
+      const id = policyState.models[i]?.id
+      policyState.models.splice(i, 1)
+      policyState.routeList = policyState.routeList.filter((r) => r.from !== id && r.toId !== id)
+      policyState.routes = listToRoutes(policyState.routeList)
+      closeDrawer()
+      renderRouteEditor()
+      await putPolicy(
+        { models: policyState.models, routes: policyState.routes },
+        'ลบโมเดลแล้ว'
+      )
+    }
+    $('modelDrawer').addEventListener('click', (e) => {
+      if (e.target === $('modelDrawer')) closeDrawer()
+    })
+
+    $('policyReload').onclick = () => void loadPolicy()
+    $('policyKill').onclick = () => {
+      $('policyEnabled').checked = false
+      syncApiSwitch()
+      void saveControlFlags({ enabled: false, message: $('policyMessage').value || '' })
+    }
+    $('policyToken').addEventListener('change', () => {
+      const t = $('policyToken').value.trim()
+      if (t) localStorage.setItem('ak_policy_token', t)
+    })
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+      const ws = new WebSocket(`${proto}://${location.host}/ws`)
+      ws.onopen = () => { const d = $('dot'); if (d) { d.classList.add('on'); $('conn').textContent = 'live' } }
+      ws.onclose = () => { const d = $('dot'); if (d) { d.classList.remove('on'); $('conn').textContent = 'reconnect…' } setTimeout(connect, 1500) }
+      ws.onerror = () => ws.close()
+      ws.onmessage = (msg) => {
+        try {
+          const data = JSON.parse(msg.data)
+          if (data.type === 'hello' && data.policy) fillPolicyForm(data.policy)
+          else if (data.type === 'policy') fillPolicyForm(data.policy)
+        } catch {}
+      }
+    }
+
+    async function checkAuth() {
+      const r = await fetch('/api/auth/me', { credentials: 'include' })
+      const j = await r.json().catch(() => ({}))
+      return Boolean(j.ok)
+    }
+
+    async function boot() {
+      const ok = await checkAuth()
+      if (!ok) {
+        $('loginGate').hidden = false
+        $('controlApp').hidden = true
+        $('logoutBtn').hidden = true
+        return
+      }
+      $('loginGate').hidden = true
+      $('controlApp').hidden = false
+      $('logoutBtn').hidden = false
+      void loadPolicy()
+      connect()
+    }
+
+    $('loginBtn').onclick = async () => {
+      $('loginErr').textContent = ''
+      const password = $('loginPassword').value
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        $('loginErr').textContent = j.error || 'รหัสผ่านไม่ถูกต้อง'
+        return
+      }
+      if (j.policyToken) localStorage.setItem('ak_policy_token', j.policyToken)
+      await boot()
+    }
+    $('loginPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('loginBtn').click()
+    })
+    $('logoutBtn').onclick = async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+      localStorage.removeItem('ak_policy_token')
+      location.reload()
+    }
+
+    void boot()
+  </script>
+</body>
+</html>

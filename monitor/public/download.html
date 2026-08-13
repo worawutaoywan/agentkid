@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · คู่มือดาวน์โหลดและติดตั้ง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0e0e10; --panel:#16161a; --elev:#1c1c21; --line:#2a2a31; --text:#f0ebe3;
+      --mute:#8b857b; --soft:#b7b0a4; --accent:#c4a574; --hdr:56px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hdr) + 16px)}
+    body{
+      margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--text);
+      background:
+        radial-gradient(900px 420px at 8% -12%,rgba(196,165,116,.11),transparent 55%),
+        radial-gradient(700px 360px at 92% 8%,rgba(125,186,138,.06),transparent 50%),
+        var(--bg);
+      min-height:100dvh;
+    }
+    .topnav{
+      height:var(--hdr);display:flex;align-items:center;gap:8px;padding:0 20px;
+      border-bottom:1px solid var(--line);background:#121214;position:sticky;top:0;z-index:40;
+    }
+    .brand{font-size:14px;font-weight:700;letter-spacing:.04em;margin-right:10px}
+    .nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+    .nav a{
+      text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;
+      padding:7px 12px;border-radius:8px;border:1px solid transparent;background:transparent;
+    }
+    .nav a:hover{color:var(--text);background:rgba(255,255,255,.03)}
+    .nav a.active{color:var(--accent);border-color:rgba(196,165,116,.35);background:rgba(196,165,116,.08)}
+    main.wrap{max-width:1240px;width:100%;margin:0 auto;padding:22px 18px 64px}
+    .hero{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .hero .kicker{color:var(--accent);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+    .hero h1{margin:0 0 10px;font-size:clamp(24px,3.2vw,32px);letter-spacing:-.02em;line-height:1.25}
+    .hero p{margin:0;color:var(--soft);font-size:14px;line-height:1.65;max-width:54em}
+    .hero a{color:var(--accent);text-decoration:none}
+    .os-tabs{
+      display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:10px 0 8px;
+      position:sticky;top:var(--hdr);z-index:20;
+      background:linear-gradient(180deg,#0e0e10 70%,rgba(14,14,16,0));
+    }
+    .os-tabs a{
+      text-decoration:none;color:var(--mute);font-size:12px;font-weight:650;
+      padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
+    }
+    .os-tabs a:hover{color:var(--text);border-color:rgba(255,255,255,.12)}
+    .os-tabs a.on{color:var(--accent);border-color:rgba(196,165,116,.4);background:rgba(196,165,116,.1)}
+    .os-tabs a.dim{opacity:.55}
+    .section{margin-bottom:18px;scroll-margin-top:calc(var(--hdr) + 52px)}
+    .section > h2{margin:0 0 6px;font-size:18px;font-weight:700}
+    .section > .lead{margin:0 0 14px;color:var(--mute);font-size:13px;line-height:1.55}
+    .dl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+    .dl-card{
+      display:flex;flex-direction:column;text-decoration:none;color:inherit;
+      padding:18px 16px 16px;border-radius:14px;min-height:148px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
+    }
+    .dl-card:hover{border-color:rgba(196,165,116,.45);background:rgba(196,165,116,.06)}
+    .dl-card .os{
+      font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--accent);margin-bottom:8px;
+    }
+    .dl-card .name{font-size:18px;font-weight:700;color:var(--text)}
+    .dl-card .meta{margin-top:6px;font-size:12.5px;color:var(--mute);line-height:1.5;flex:1}
+    .dl-card .file{
+      margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--soft);
+      word-break:break-all;
+    }
+    .dl-card .cta{
+      margin-top:14px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);
+    }
+    .panel{
+      background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
+      border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+    }
+    .panel h3{margin:0 0 8px;font-size:15px;font-weight:700}
+    .panel p{margin:0 0 10px;color:var(--soft);font-size:13px;line-height:1.65}
+    .panel p:last-child{margin-bottom:0}
+    .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+    .steps li{
+      display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;
+      padding:12px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.18);
+    }
+    .steps .n{
+      width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+      background:rgba(196,165,116,.14);color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;
+    }
+    .steps h3{margin:2px 0 4px;font-size:13px;font-weight:650}
+    .steps p{margin:0;color:var(--soft);font-size:12.5px;line-height:1.55}
+    .steps code,.panel code{
+      font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--text);
+      background:rgba(255,255,255,.05);border:1px solid var(--line);padding:1px 6px;border-radius:5px;
+    }
+    .pre{
+      margin:10px 0 0;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0b0b0e;
+      font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.55;color:var(--soft);overflow-x:auto;white-space:pre-wrap;
+    }
+    .foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;line-height:1.55}
+    .foot a{color:var(--accent);text-decoration:none}
+    @media(max-width:1100px){
+      .dl-row{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:960px){
+      .dl-row{grid-template-columns:1fr}
+    }
+    @media(max-width:720px){
+      main.wrap{padding:18px 14px 48px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">AGENTKID</div>
+    <nav class="nav">
+      <a href="/">Monitor</a>
+      <a href="/control">Control</a>
+      <a href="/guide">วิธีใช้</a>
+      <a class="active" href="/download">ดาวน์โหลด</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">เอกสารประกอบการติดตั้ง</p>
+      <h1>ดาวน์โหลดและติดตั้ง AGENTKID</h1>
+      <p>
+        เลือกไฟล์ตามระบบปฏิบัติการด้านล่าง · เวอร์ชันปัจจุบัน <strong style="color:var(--text)">0.1.2</strong>
+        · ยังไม่มี digital signature / Apple notarization จึงอาจมีคำเตือนจากระบบ
+        · ยังไม่รู้จะใช้ทำอะไร? อ่าน <a href="/guide">คู่มือวิธีใช้และคุณสมบัติ</a>
+      </p>
+    </section>
+
+    <nav class="os-tabs" aria-label="ระบบปฏิบัติการ" id="osTabs">
+      <a class="on" href="#windows" data-os="windows">Windows</a>
+      <a href="#macos" data-os="macos">macOS</a>
+      <a href="#linux" data-os="linux">Linux</a>
+    </nav>
+
+    <section class="section" id="files">
+      <h2>ไฟล์ดาวน์โหลด</h2>
+      <p class="lead">คลิกการ์ดเพื่อดาวน์โหลด · เต็มความกว้างหน้า</p>
+      <div class="dl-row">
+        <a class="dl-card" href="/downloads/AGENTKID-Setup-0.1.2.exe" download>
+          <div class="os">Windows</div>
+          <div class="name">Setup</div>
+          <div class="meta">โปรแกรมติดตั้งสำหรับใช้งานประจำ แนะนำสำหรับเครื่องใช้ประจำวัน</div>
+          <div class="file">AGENTKID-Setup-0.1.2.exe</div>
+          <div class="cta">ดาวน์โหลด Setup →</div>
+        </a>
+        <a class="dl-card" href="/downloads/AGENTKID-Portable-0.1.2.exe" download>
+          <div class="os">Windows</div>
+          <div class="name">Portable</div>
+          <div class="meta">ไฟล์เดียว พกพาได้ ไม่ต้องติดตั้ง — เปิดรันได้เลย</div>
+          <div class="file">AGENTKID-Portable-0.1.2.exe</div>
+          <div class="cta">ดาวน์โหลด Portable →</div>
+        </a>
+        <a class="dl-card" href="/downloads/AGENTKID-0.1.2-mac-arm64.dmg" download>
+          <div class="os">macOS · Apple Silicon</div>
+          <div class="name">DMG</div>
+          <div class="meta">สำหรับ Mac M1–M4 · ลากเข้า Applications · ไฟล์ยังไม่ได้ลงนาม</div>
+          <div class="file">AGENTKID-0.1.2-mac-arm64.dmg</div>
+          <div class="cta">ดาวน์โหลด macOS →</div>
+        </a>
+        <a class="dl-card" href="/downloads/AGENTKID-0.1.1-linux-amd64.deb" download>
+          <div class="os">Linux · Debian / Ubuntu</div>
+          <div class="name">DEB</div>
+          <div class="meta">แพ็กเกจ .deb สำหรับ Ubuntu และตระกูล Debian · x86_64</div>
+          <div class="file">AGENTKID-0.1.1-linux-amd64.deb</div>
+          <div class="cta">ดาวน์โหลด Linux →</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="windows">
+      <h2>1. ติดตั้งบน Windows</h2>
+      <p class="lead">ทำตามลำดับเมื่อระบบแสดงการแจ้งเตือนหลังดาวน์โหลด</p>
+      <div class="panel">
+        <ol class="steps">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <h3>การแจ้งเตือนของเบราว์เซอร์</h3>
+              <p>
+                หาก Chrome แจ้งว่าไฟล์ไม่พบบ่อย ให้เลือกเมนูเพิ่มเติมที่รายการดาวน์โหลด
+                แล้วเลือก <strong>Keep</strong> / <strong>Keep anyway</strong>
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div>
+              <h3>ปลดการบล็อกไฟล์</h3>
+              <p>
+                คลิกขวาที่ไฟล์ <code>.exe</code> → <strong>Properties</strong>
+                → ถ้ามี <strong>Unblock</strong> ให้ติ๊ก แล้วกด <strong>OK</strong>
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <h3>Windows SmartScreen</h3>
+              <p>
+                ถ้าขึ้น Windows protected your PC → <strong>More info</strong> → <strong>Run anyway</strong>
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">4</span>
+            <div>
+              <h3>ปลดบล็อกด้วย PowerShell (ถ้ายังเปิดไม่ได้)</h3>
+              <div class="pre">Unblock-File .\AGENTKID-Setup-0.1.2.exe
+Start-Process .\AGENTKID-Setup-0.1.2.exe
+
+Unblock-File .\AGENTKID-Portable-0.1.2.exe
+Start-Process .\AGENTKID-Portable-0.1.2.exe</div>
+            </div>
+          </li>
+        </ol>
+        <p style="margin-top:14px">
+          ไฟล์ยังไม่มี Authenticode signature จึงไม่มีชื่อผู้เผยแพร่ในระบบ Microsoft
+          — การแจ้งเตือนเป็นกลไกมาตรฐาน ไม่ได้แปลว่าไฟล์เสีย
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="macos">
+      <h2>2. ติดตั้งบน macOS (Apple Silicon)</h2>
+      <p class="lead">รองรับ M1 / M2 / M3 / M4 · ไฟล์ยังไม่ได้ notarize</p>
+      <div class="panel">
+        <ol class="steps">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <h3>ลากไป Applications ก่อนเสมอ</h3>
+              <p>
+                เปิดไฟล์ DMG แล้ว<strong>ลาก AGENTKID ไปโฟลเดอร์ Applications</strong>
+                จากนั้น Eject ดิสก์ — อย่าเปิดจากในหน้าต่าง DMG โดยตรง
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div>
+              <h3>เมื่อขึ้น “is damaged and can’t be opened”</h3>
+              <p>
+                ไม่ใช่ไฟล์เสีย · เป็น quarantine จากไฟล์ที่ดาวน์โหลดมา
+                วางใน Applications แล้วรันใน Terminal:
+              </p>
+              <div class="pre">xattr -cr /Applications/AGENTKID.app
+open /Applications/AGENTKID.app</div>
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <h3>กรณีแจ้งแค่ว่ายืนยันผู้พัฒนาไม่ได้</h3>
+              <p>
+                ไป Applications → คลิกขวา AGENTKID → <strong>Open</strong> → กด <strong>Open</strong> อีกครั้ง
+                หรือ Settings → Privacy &amp; Security → อนุญาต AGENTKID
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="linux">
+      <h2>3. ติดตั้งบน Linux (Debian / Ubuntu)</h2>
+      <p class="lead">สำหรับเครื่อง x86_64 ที่ใช้ apt — เช่น Ubuntu, Debian, Linux Mint, Pop!_OS</p>
+      <div class="panel">
+        <ol class="steps">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <h3>ดาวน์โหลดไฟล์ .deb</h3>
+              <p>
+                ดาวน์โหลด <code>AGENTKID-0.1.1-linux-amd64.deb</code>
+                จากส่วนไฟล์ด้านบน แล้วเปิด Terminal ในโฟลเดอร์ที่เก็บไฟล์
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div>
+              <h3>ติดตั้งด้วย apt</h3>
+              <div class="pre">sudo apt install ./AGENTKID-0.1.1-linux-amd64.deb</div>
+              <p style="margin-top:8px">
+                หรือ: <code>sudo dpkg -i AGENTKID-0.1.1-linux-amd64.deb</code>
+                แล้วตามด้วย <code>sudo apt -f install</code> ถ้ามี dependency ค้าง
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <h3>เปิดใช้งาน</h3>
+              <p>
+                ค้นหา <strong>AGENTKID</strong> ในเมนูแอป หรือรันคำสั่ง
+                <code>agentkid</code> ใน Terminal
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="foot">
+      เวอร์ชันซอฟต์แวร์ 0.1.2 ·
+      <a href="/guide">วิธีใช้</a> ·
+      <a href="https://agentkid.codeio.online/download">https://agentkid.codeio.online/download</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('#osTabs a[data-os]')
+      function setActive(id) {
+        tabs.forEach((a) => a.classList.toggle('on', a.getAttribute('data-os') === id))
+      }
+      tabs.forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const id = a.getAttribute('data-os')
+          const target = document.getElementById(id)
+          if (!target) return
+          e.preventDefault()
+          setActive(id)
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          history.replaceState(null, '', '#' + id)
+        })
+      })
+      const hash = (location.hash || '').slice(1)
+      if (hash && document.getElementById(hash)) setActive(hash)
+    })()
+  </script>
+</body>
+</html>

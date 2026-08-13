@@ -1,0 +1,73 @@
+appId: com.worawutaoywan.agentkid
+productName: AGENTKID
+directories:
+  output: dist
+  buildResources: icons
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/**/*.d.ts"
+  - "!**/node_modules/**/*.map"
+  - "!**/node_modules/.bin"
+asarUnpack:
+  - node_modules/@playwright/mcp/**
+  - node_modules/playwright/**
+  - node_modules/playwright-core/**
+  - node_modules/pdf-parse/**
+  - node_modules/mammoth/**
+  - node_modules/turndown/**
+  - node_modules/xlsx/**
+extraResources:
+  - from: icons
+    to: icons
+    filter:
+      - icon.png
+      - icon.icns
+      - icon.ico
+      - tray.png
+      - kevin.m@example.com
+      - trayTemplate.png
+      - laura.c@example.net
+      - tray.svg
+      - tray-template.svg
+      - mark.svg
+  - from: build-resources/bundled-models.json
+    to: bundled-models.json
+mac:
+  icon: icon.icns
+  executableName: AGENTKID
+  target:
+    - dir
+    - dmg
+  category: public.app-category.developer-tools
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
+  extendInfo:
+    CFBundleName: AGENTKID
+    CFBundleDisplayName: AGENTKID
+    CFBundleIdentifier: com.worawutaoywan.agentkid
+win:
+  icon: icon.ico
+  executableName: AGENTKID
+  target:
+    - dir
+    - nsis
+    - portable
+linux:
+  icon: icon.png
+  executableName: agentkid
+  category: Development
+  target:
+    - AppImage
+    - deb
+  maintainer: worawutaoywan
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: AGENTKID
+  uninstallDisplayName: AGENTKID
+

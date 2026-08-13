@@ -1,0 +1,16 @@
+[Unit]
+Description=AGENTKID usage monitor
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/agentkid-monitor
+Environment=PORT=8791
+Environment=DATA_DIR=/opt/agentkid-monitor/data
+ExecStart=/usr/bin/node /opt/agentkid-monitor/server.js
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

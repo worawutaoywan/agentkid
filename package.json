@@ -1,0 +1,48 @@
+{
+  "name": "agentkid",
+  "version": "0.1.2",
+  "description": "AGENTKID — Desktop AI agent for work and programming",
+  "productName": "AGENTKID",
+  "main": "out/main/index.js",
+  "author": "worawutaoywan",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "package": "electron-vite build && electron-builder",
+    "package:dir": "electron-vite build && electron-builder --dir",
+    "package:mac": "electron-vite build && electron-builder --mac",
+    "package:win": "electron-vite build && electron-builder --win",
+    "package:linux": "electron-vite build && electron-builder --linux",
+    "brand:dev": "node scripts/brand-electron-dev.mjs",
+    "postinstall": "node scripts/brand-electron-dev.mjs"
+  },
+  "dependencies": {
+    "@cline/sdk": "^0.0.71",
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@playwright/mcp": "^0.0.79",
+    "mammoth": "^1.12.1",
+    "pdf-parse": "^1.1.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "turndown": "^7.2.4",
+    "xlsx": "^0.18.5",
+    "zod": "3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.0",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/turndown": "^5.0.6",
+    "@vitejs/plugin-react": "4.3.4",
+    "electron": "43.0.0",
+    "electron-builder": "25.1.8",
+    "electron-vite": "3.0.0",
+    "typescript": "5.7.2",
+    "vite": "6.0.0"
+  },
+  "homepage": "https://github.com/worawutaoywan/agentkid"
+}

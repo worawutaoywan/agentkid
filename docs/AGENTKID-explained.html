@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · คู่มือแนะนำผลิตภัณฑ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #121214;
+      --ink-2: #2a2a30;
+      --mute: #5e5e68;
+      --soft: #8a8a94;
+      --line: #e6e5e1;
+      --paper: #f3f1ec;
+      --card: #fffcf8;
+      --accent: #a67c3d;
+      --accent-deep: #7a5a2a;
+      --night: #0e0e10;
+      --night-2: #18181c;
+      --gold: #c4a574;
+      --ok: #2f6b4f;
+      --warn: #8a5a28;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(196, 165, 116, 0.09), transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, rgba(40, 40, 48, 0.04), transparent 50%),
+        var(--paper);
+      font-family: "Sarabun", "Thonburi", "Segoe UI", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+      font-weight: 400;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+    }
+
+    .cover {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #0c0c0e 0%, #17171b 48%, #121214 100%);
+      color: #f4f1ea;
+      border-radius: 22px;
+      padding: 56px 48px 48px;
+      margin-bottom: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0%, transparent 70%, rgba(196,165,116,0.04) 100%),
+        repeating-linear-gradient(-12deg, transparent, transparent 18px, rgba(255,255,255,0.012) 18px, rgba(255,255,255,0.012) 19px);
+      pointer-events: none;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -100px;
+      width: 340px;
+      height: 340px;
+      border: 1px solid rgba(196, 165, 116, 0.16);
+      border-radius: 48px;
+      transform: rotate(16deg);
+      pointer-events: none;
+    }
+    .cover-inner { position: relative; z-index: 1; }
+
+    .doc-type {
+      font-family: "Instrument Sans", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 18px;
+      font-weight: 600;
+    }
+    .brand-mark {
+      font-family: "Instrument Sans", "Avenir Next", sans-serif;
+      font-size: clamp(42px, 8vw, 64px);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      margin: 0 0 8px;
+      line-height: 1.05;
+    }
+    .brand-rule {
+      width: 56px;
+      height: 2px;
+      background: var(--gold);
+      margin: 18px 0 20px;
+      border: none;
+    }
+    .tagline-th {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--gold);
+      max-width: 24em;
+      line-height: 1.5;
+    }
+    .tagline-en {
+      margin: 10px 0 0;
+      font-family: "Instrument Sans", sans-serif;
+      font-size: 14px;
+      color: #9a968c;
+      letter-spacing: 0.02em;
+      max-width: 40em;
+      line-height: 1.5;
+    }
+    .cover-meta {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cover-meta span {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #b8b4aa;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: "Instrument Sans", sans-serif;
+    }
+
+    nav.toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 36px;
+    }
+    nav.toc .label {
+      font-family: "Instrument Sans", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    nav.toc ol {
+      margin: 0;
+      padding: 0 0 0 1.25em;
+      columns: 2;
+      column-gap: 32px;
+      font-size: 14.5px;
+    }
+    nav.toc li { margin-bottom: 6px; break-inside: avoid; }
+    nav.toc a {
+      color: var(--ink-2);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    nav.toc a:hover { border-bottom-color: var(--accent); color: var(--accent-deep); }
+
+    @media (max-width: 700px) {
+      nav.toc ol { columns: 1; }
+      .cover { padding: 40px 26px 36px; }
+    }
+
+    h2 {
+      font-family: "Instrument Sans", "Avenir Next", sans-serif;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      margin: 52px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    h2 .num {
+      font-family: "Instrument Sans", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+    h3 {
+      font-size: 17px;
+      font-weight: 650;
+      margin: 28px 0 10px;
+      color: var(--ink);
+    }
+    p { margin: 0 0 14px; }
+    .lead { color: var(--mute); font-size: 17.5px; line-height: 1.75; }
+    strong { font-weight: 650; }
+    ul, ol { margin: 0 0 16px; padding-left: 1.3em; }
+    li { margin-bottom: 8px; }
+
+    .callout {
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin: 18px 0 22px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .callout.night {
+      background: var(--night);
+      color: #ece8e0;
+      border-color: #242428;
+    }
+    .callout.night .eyebrow { color: var(--gold); }
+    .callout.gold {
+      background: linear-gradient(135deg, #faf6ef, #f3ebe0);
+      border-color: rgba(166, 124, 61, 0.28);
+    }
+    .eyebrow {
+      font-family: "Instrument Sans", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 650;
+      margin: 0 0 8px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout h3 { margin-top: 0; color: inherit; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+    }
+    .tile h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      font-family: "Instrument Sans", sans-serif;
+      letter-spacing: 0.01em;
+    }
+    .tile p { margin: 0; font-size: 14.5px; color: var(--mute); line-height: 1.65; }
+    .tile .kicker {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 650;
+      margin-bottom: 6px;
+      font-family: "Instrument Sans", sans-serif;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 14.5px;
+      margin: 0 0 18px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: #ebe8e1;
+      font-weight: 650;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      font-family: "Instrument Sans", sans-serif;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.yes { color: var(--ok); font-weight: 600; }
+    td.no { color: var(--soft); }
+    td.partial { color: var(--warn); font-weight: 550; }
+
+    code, .path {
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      font-size: 12.5px;
+      background: #ebe7df;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .callout.night code, .callout.night .path {
+      background: rgba(255,255,255,0.08);
+      color: #e8e0d4;
+    }
+    pre {
+      background: var(--night-2);
+      color: #e8e4dc;
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      margin: 0 0 18px;
+      border: 1px solid #2a2a30;
+    }
+    .arch {
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      background: var(--night);
+      color: #d8d2c6;
+      border-radius: 16px;
+      padding: 22px 24px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0 0 18px;
+      border: 1px solid #26262c;
+    }
+
+    .faq details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+    .faq summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 15px;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::before {
+      content: "+";
+      display: inline-block;
+      width: 1.2em;
+      color: var(--accent);
+      font-family: "Instrument Sans", sans-serif;
+      font-weight: 600;
+    }
+    .faq details[open] summary::before { content: "–"; }
+    .faq details p { margin: 10px 0 0; color: var(--mute); font-size: 15px; }
+
+    footer.doc-foot {
+      margin-top: 56px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+    footer .brand {
+      font-family: "Instrument Sans", sans-serif;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    @media print {
+      body { background: white; }
+      .cover { box-shadow: none; break-after: page; }
+      nav.toc { break-after: avoid; }
+      h2 { break-after: avoid; }
+      .callout, .tile, table, pre, .arch { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="cover">
+      <div class="cover-inner">
+        <p class="doc-type">คู่มือแนะนำผลิตภัณฑ์</p>
+        <h1 class="brand-mark">AGENTKID</h1>
+        <hr class="brand-rule" />
+        <p class="tagline-th">เอเจนต์ AI บนเดสก์ท็อป สำหรับทำงานและเขียนโปรแกรม</p>
+        <p class="tagline-en">Desktop AI agent for work and programming.</p>
+        <div class="cover-meta">
+          <span>Product Guide</span>
+          <span>Version 0.1</span>
+          <span>Configurable Model Backend</span>
+          <span>macOS · Windows · Linux</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="สารบัญ">
+      <div class="label">สารบัญ</div>
+      <ol>
+        <li><a href="#why">ทำไมจึงมี AGENTKID</a></li>
+        <li><a href="#landscape">ภาพรวมเครื่องมือใกล้เคียง</a></li>
+        <li><a href="#agents">Claude Code และ Codex คืออะไร</a></li>
+        <li><a href="#what">AGENTKID คืออะไร และไม่ใช่อะไร</a></li>
+        <li><a href="#compare">ตารางเปรียบเทียบการเลือกใช้</a></li>
+        <li><a href="#account">บัญชีและสิ่งที่ต้องมีตอนติดตั้ง</a></li>
+        <li><a href="#stack">สถาปัตยกรรมและเทคโนโลยี</a></li>
+        <li><a href="#backend">บริการ AI และโมเดลที่เรียกใช้</a></li>
+        <li><a href="#features">ความสามารถหลัก</a></li>
+        <li><a href="#usecase">ขอบเขตงานและบริบทองค์กร</a></li>
+        <li><a href="#ops">การติดตั้งและไฟล์ตั้งค่า</a></li>
+        <li><a href="#security">ความปลอดภัยและการกำกับดูแล</a></li>
+        <li><a href="#faq">คำถามที่พบบ่อย</a></li>
+      </ol>
+    </nav>
+
+    <section id="why">
+      <h2><span class="num">01</span>ทำไมจึงมี AGENTKID</h2>
+      <p class="lead">
+        เมื่อนำเสนอ AGENTKID ผู้ฟังมักถามว่า เหตุใดจึงไม่ใช้ ChatGPT, Claude.ai, Claude Code หรือ Codex โดยตรง
+        คำถามนี้สมเหตุสมผล เพราะเครื่องมือเหล่านี้ทำงานในพื้นที่ใกล้เคียงกัน
+        Claude Code และ Codex เป็น Coding Agent ที่ใช้งานได้ทั้งแบบ CLI และแอปอยู่แล้ว
+        AGENTKID จึงไม่ได้วางตำแหน่งเป็นคู่แข่งด้านความสามารถของเอเจนต์ หรือเป็นตัวแทนที่สมบูรณ์ของผลิตภัณฑ์เหล่านั้น
+      </p>
+      <p>
+        AGENTKID เป็น <strong>แอปเดสก์ท็อปขององค์กรที่ครอบ Claude Code CLI</strong>
+        รวมการติดตั้งครั้งแรก การตั้งผู้ให้บริการ AI และโมเดล การเปิดหลายแท็บ การดูคลังเซสชัน
+        และการแนบไฟล์อ้างอิง (<strong>Sources</strong>) ไว้ในผลิตภัณฑ์เดียวที่แพ็กเกจเป็น AGENTKID ได้
+        เหมาะกับทีมที่ต้องการชุดใช้งานมาตรฐานบนเครื่อง โดยไม่บังคับให้ทุกคนไปตั้งค่า CLI
+        หรือเข้าสู่ระบบบัญชีผู้บริโภคของ Anthropic / OpenAI เองทุกเครื่อง
+      </p>
+
+      <div class="callout night">
+        <p class="eyebrow">ตำแหน่งของผลิตภัณฑ์</p>
+        <h3 style="font-size:19px;font-weight:650;margin:0 0 12px;letter-spacing:0.01em;line-height:1.45;">
+          AGENTKID เป็น Desktop Shell ที่ครอบ Claude Code CLI<br />
+          <span style="color:var(--gold);font-size:15.5px;font-weight:500;">
+            ไม่ใช่เครื่องยนต์เอเจนต์ใหม่ · ไม่ใช่แอป Claude Code ของ Anthropic · ไม่ใช่โหมด Codex ใน ChatGPT
+          </span>
+        </h3>
+        <p style="color:#b8b4aa;margin:0;">
+          ขอบเขตของผลิตภัณฑ์ครอบคลุมการติดตั้งและเริ่มงาน การตั้งผู้ให้บริการ AI แท็บและคลังเซสชัน Sources และการแพ็กเกจเป็นแอปองค์กร
+          AGENTKID ไม่ใช่ผลิตภัณฑ์ของ Anthropic และไม่ได้เป็นพันธมิตรหรือได้รับการรับรองจาก Anthropic
+          การใช้ Claude Code CLI อยู่ภายใต้ข้อกำหนดของ Anthropic ผู้ใช้เป็นผู้ติดตั้งและยอมรับข้อกำหนดนั้นเอง
+          การประมวลผลโมเดลใช้ผู้ให้บริการที่องค์กรกำหนด ซึ่งเป็นบริการแยกต่างหาก
+        </p>
+      </div>
+    </section>
+
+    <section id="landscape">
+      <h2><span class="num">02</span>ภาพรวมเครื่องมือใกล้เคียง</h2>
+      <p>
+        เพื่อไม่ให้สับสน ควรแยกเครื่องมือออกเป็นสามกลุ่มใหญ่ ดังนี้
+      </p>
+
+      <div class="grid-3">
+        <div class="tile">
+          <div class="kicker">กลุ่มที่ 1</div>
+          <h4>เว็บแชท / แอปแชททั่วไป</h4>
+          <p>เช่น ChatGPT และ Claude.ai เหมาะกับการถามตอบ ร่างเอกสาร และวิเคราะห์ข้อความ</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">กลุ่มที่ 2</div>
+          <h4>Coding Agent ของค่ายใหญ่</h4>
+          <p>Claude Code (CLI และแอป Anthropic) และ Codex (CLI และโหมดในแอป ChatGPT) ทำงานกับโปรเจกต์บนเครื่องได้โดยตรง</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">กลุ่มที่ 3</div>
+          <h4>แอปองค์กรรอบ Claude Code CLI</h4>
+          <p>AGENTKID อยู่ในกลุ่มนี้: ห่อ Claude Code CLI เป็นแอปติดตั้งของหน่วยงาน พร้อมค่าเริ่มต้นและแผงงานที่ทีมใช้ประจำ</p>
+        </div>
+      </div>
+
+      <div class="callout gold">
+        <p class="eyebrow">ขอบเขตการใช้งานร่วมกัน</p>
+        <p style="margin:0;color:var(--ink-2);">
+          ทีมที่ใช้งานแอป Claude Code หรือโหมด Codex ใน ChatGPT อยู่แล้ว
+          และผูกกับบัญชีหรือโมเดลของค่ายนั้น
+          อาจไม่จำเป็นต้องเปลี่ยนมาใช้ AGENTKID ทั้งองค์กร
+          AGENTKID มีบทบาทเมื่อหน่วยงานต้องการ <strong>ชุดติดตั้งของตนเอง</strong> ที่กำหนดผู้ให้บริการ AI ได้
+          และให้ผู้ใช้ทั่วไปเริ่มงานผ่านแอป โดยไม่ต้องตั้งค่า CLI เองทุกเครื่อง
+        </p>
+      </div>
+    </section>
+
+    <section id="agents">
+      <h2><span class="num">03</span>Claude Code และ Codex คืออะไร</h2>
+      <p class="lead">
+        Claude Code และ Codex มีภารกิจหลักคล้ายกัน คือเป็น <strong>Coding Agent</strong>
+        ที่ทำงานกับไฟล์ เชลล์ และโปรเจกต์บนเครื่องจริง
+        Claude Code เข้าถึงได้ทั้งผ่าน <strong>CLI</strong> และแอปของ Anthropic
+        Codex เข้าถึงได้ทั้งผ่าน CLI และโหมดในแอป <strong>ChatGPT</strong> ของ OpenAI
+        ความต่างอยู่ที่ผู้พัฒนา ระบบโมเดล รูปแบบสิทธิ์ใช้งาน และระบบนิเวศโดยรอบ
+      </p>
+
+      <h3>Claude Code</h3>
+      <p>
+        Claude Code เป็นเอเจนต์เขียนโค้ดของ <strong>Anthropic</strong>
+        มีทั้งรูปแบบคำสั่งในเทอร์มินัล (<strong>CLI</strong>) และแอปที่มีหน้าจอสำหรับเลือกโปรเจกต์ สั่งงาน และติดตามเซสชัน
+        สามารถทำงานกับโฟลเดอร์โปรเจกต์ในเครื่องได้โดยตรง มีเซสชันยาว และรองรับการขยายความสามารถผ่านมาตรฐาน <strong>MCP</strong>
+      </p>
+      <p>
+        AGENTKID ใช้ <strong>Claude Code CLI เป็น Runtime ของเอเจนต์</strong>
+        โดยไม่สร้างเครื่องยนต์เอเจนต์ขึ้นใหม่ทั้งหมด แต่สร้างชั้นเดสก์ท็อปและมาตรฐานองค์กรครอบไว้ด้านบน
+        ซึ่งแยกจากการใช้งานแอป Claude Code ของ Anthropic โดยตรง
+      </p>
+
+      <h3>Codex</h3>
+      <p>
+        Codex เป็นเอเจนต์เขียนโค้ดของ <strong>OpenAI</strong>
+        ผู้ใช้เข้าถึงได้หลายช่องทาง เช่น คำสั่งในเทอร์มินัล (<strong>CLI</strong>)
+        และโหมด <strong>Codex</strong> ภายในแอป <strong>ChatGPT</strong> บนเดสก์ท็อป
+        ซึ่งสลับกับโหมดแชททั่วไปได้ในแอปเดียวกัน
+        รวมถึงการเชื่อมกับบัญชีและการคิดเงินในระบบของ OpenAI
+      </p>
+      <p>
+        งานที่ผู้ใช้มอบให้ Codex ใกล้เคียงกับ Claude Code ทั้งการเปิดโปรเจกต์ในเครื่อง การให้เอเจนต์แก้โค้ด
+        และการสั่งงานผ่าน CLI หรือแอป ความต่างหลักอยู่ที่ <strong>ค่ายโมเดล บัญชี และการออกแบบผลิตภัณฑ์</strong>
+      </p>
+
+      <div class="grid-2">
+        <div class="tile">
+          <div class="kicker">Claude Code</div>
+          <h4>Anthropic · Coding Agent</h4>
+          <p>มีทั้ง CLI และแอป AGENTKID เรียกใช้ Claude Code CLI เป็น Runtime แล้วห่อเป็นแอปองค์กร</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">Codex</div>
+          <h4>OpenAI · ในแอป ChatGPT และ CLI</h4>
+          <p>เป็นโหมด Coding Agent ในแอป ChatGPT และมี CLI ด้วย เป็นคนละผลิตภัณฑ์และคนละระบบนิเวศจาก AGENTKID</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p class="eyebrow">ความสัมพันธ์กับ AGENTKID</p>
+        <p style="margin:0;">
+          AGENTKID ใช้ Claude Code <strong>CLI</strong> เป็น Runtime เพื่ออาศัยความสามารถเอเจนต์บนเครื่องที่มีอยู่แล้ว
+          จากนั้นเพิ่มชั้นแอปติดตั้งขององค์กร ได้แก่ ค่าเริ่มต้นผู้ให้บริการ AI แท็บเซสชัน คลัง Archive Sources และการเริ่มต้นใช้งานในหน้าต่างเดียว
+        </p>
+      </div>
+    </section>
+
+    <section id="what">
+      <h2><span class="num">04</span>AGENTKID คืออะไร และไม่ใช่อะไร</h2>
+
+      <h3>คืออะไร</h3>
+      <ul>
+        <li>แอปพลิเคชันเดสก์ท็อป Electron ที่แพ็กเกจเป็น AGENTKID สำหรับ macOS, Windows และ Linux ได้</li>
+        <li>เปลือกงาน (<strong>Desktop Shell</strong>) ที่เปิด Claude Code CLI ในเทอร์มินัลเต็มหน้าต่าง รองรับหลายแท็บ</li>
+        <li>แผงงานประจำวัน: ตั้งค่าโมเดล, คลังเซสชัน (Archive), ไฟล์อ้างอิงของโฟลเดอร์งาน (<strong>Sources</strong>)</li>
+        <li>ช่วยติดตั้ง Claude Code CLI เมื่อเครื่องยังไม่มี และตั้งผู้ให้บริการ AI / โมเดลเริ่มต้นตามชุดติดตั้งขององค์กร</li>
+        <li>เรียกโมเดลผ่านที่อยู่บริการและคีย์ API ที่ตั้งค่าได้ โดยไม่บังคับบัญชี Claude.ai หรือ ChatGPT เมื่อใช้งานตามค่าที่ระบบตั้งไว้</li>
+      </ul>
+
+      <h3>ไม่ใช่อะไร</h3>
+      <ul>
+        <li>ไม่ใช่เครื่องยนต์เอเจนต์ใหม่ และคุณภาพคำตอบขึ้นกับผู้ให้บริการ AI ที่เรียกใช้ ไม่ใช่ตัวแอปเอง</li>
+        <li>ไม่ใช่การแทนที่แอป Claude Code ของ Anthropic หรือโหมด Codex ในแอป ChatGPT</li>
+        <li>ไม่ใช่เว็บแอป SaaS บนคลาวด์ของ AGENTKID และยังไม่มีระบบ SSO / RBAC / ห้องทำงานร่วมบนคลาวด์ในตัว</li>
+        <li>ไม่ใช่เครื่องมือเฉพาะทางศูนย์ข้อมูลหรือไซเบอร์ในตัวเอง แต่ใช้กับโปรเจกต์และไฟล์บนเครื่องได้ทั่วไป</li>
+        <li>ยังไม่รองรับการติดตั้งบน iPhone, iPad หรือแท็บเล็ต Android</li>
+      </ul>
+
+      <div class="callout">
+        <p class="eyebrow">ภาพรวมสถาปัตยกรรมอย่างย่อ</p>
+        <p style="margin:0;">
+          Claude Code CLI เป็นเครื่องยนต์ของเอเจนต์ ผู้ให้บริการ AI เป็นแหล่งประมวลผลโมเดล
+          และ AGENTKID เป็นแอปองค์กรที่จัดส่วนติดต่อผู้ใช้ การติดตั้ง และการตั้งค่าให้ทีมใช้เป็นชุดเดียวกัน
+        </p>
+      </div>
+    </section>
+
+    <section id="compare">
+      <h2><span class="num">05</span>ตารางเปรียบเทียบการเลือกใช้</h2>
+      <p>
+        ตารางนี้เปรียบเทียบรูปแบบผลิตภัณฑ์และการจัดส่ง
+        คุณภาพของคำตอบขึ้นกับผู้ให้บริการ AI ที่เรียกใช้ ไม่ใช่ตัวแอป AGENTKID โดยตรง
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">มิติ</th>
+            <th>AGENTKID</th>
+            <th>Claude Code</th>
+            <th>Codex</th>
+            <th>ChatGPT / Claude.ai</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>รูปแบบหลัก</strong></td>
+            <td>แอปองค์กรที่ครอบ Claude Code CLI</td>
+            <td>CLI และแอปของ Anthropic</td>
+            <td>โหมดในแอป ChatGPT และ CLI</td>
+            <td>เว็บแชทหรือแอปแชท</td>
+          </tr>
+          <tr>
+            <td><strong>เครื่องยนต์เอเจนต์</strong></td>
+            <td>Claude Code CLI</td>
+            <td>ของ Anthropic</td>
+            <td>ของ OpenAI</td>
+            <td>ไม่ใช่ Coding Agent บนเครื่องแบบเดียวกัน</td>
+          </tr>
+          <tr>
+            <td><strong>ทำงานกับไฟล์ / รันคำสั่งบนเครื่อง</strong></td>
+            <td class="yes">ได้ ผ่าน Claude Code CLI</td>
+            <td class="yes">ได้</td>
+            <td class="yes">ได้</td>
+            <td class="partial">จำกัด มักต้องอัปโหลดหรือใช้ช่องทางอื่น</td>
+          </tr>
+          <tr>
+            <td><strong>ส่วนประกอบในแอป</strong></td>
+            <td class="yes">ติดตั้งครั้งแรก · แท็บ · Archive · Sources · รายการโมเดลและ Endpoint</td>
+            <td class="partial">มีแอปและ CLI ของ Anthropic</td>
+            <td class="partial">มีโหมดใน ChatGPT และ CLI ของ OpenAI</td>
+            <td class="partial">เน้นแชท ไม่ใช่เปลือกรอบ Claude Code CLI</td>
+          </tr>
+          <tr>
+            <td><strong>ผู้ให้บริการ AI</strong></td>
+            <td class="yes">ตั้ง Endpoint คีย์ และชื่อโมเดลได้ในแอป</td>
+            <td class="partial">ตามการตั้งค่าและบัญชี Anthropic หรือของผู้ใช้</td>
+            <td>ระบบโมเดลของ OpenAI</td>
+            <td>ระบบโมเดลของ OpenAI หรือ Anthropic</td>
+          </tr>
+          <tr>
+            <td><strong>เหมาะเมื่อ</strong></td>
+            <td>ต้องการชุดติดตั้งองค์กรรอบ Claude Code CLI และกำหนดผู้ให้บริการ AI ได้</td>
+            <td>ใช้ผลิตภัณฑ์ Anthropic โดยตรง</td>
+            <td>อยู่บนระบบนิเวศ ChatGPT / OpenAI</td>
+            <td>งานถามตอบและเอกสารทั่วไป</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="tile">
+          <div class="kicker">บทบาทของ AGENTKID</div>
+          <h4>ชุดติดตั้งองค์กรรอบ Claude Code CLI</h4>
+          <p>
+            ช่วยให้ผู้ใช้ทั่วไปเริ่มงานได้โดยไม่ต้องตั้ง CLI เอง
+            กำหนดผู้ให้บริการ AI และโมเดลตามนโยบายของหน่วยงาน
+            และใช้งานแท็บ Archive และ Sources ในหน้าต่าง AGENTKID
+          </p>
+        </div>
+        <div class="tile">
+          <div class="kicker">ความสัมพันธ์กับเครื่องมืออื่น</div>
+          <h4>ใช้คู่ขนานได้ ไม่จำเป็นต้องแทนที่ทุกคน</h4>
+          <p>
+            ทีมที่ใช้งานแอป Claude Code หรือโหมด Codex ใน ChatGPT อยู่แล้ว
+            สามารถคงการใช้งานนั้นไว้ได้
+            AGENTKID ตอบโจทย์เมื่อต้องการแอปติดตั้งของหน่วยงานและการตั้งผู้ให้บริการ AI ในผลิตภัณฑ์เดียวกัน
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="account">
+      <h2><span class="num">06</span>บัญชีและสิ่งที่ต้องมีตอนติดตั้ง</h2>
+      <p class="lead">
+        คำถามที่พบบ่อยคือ AGENTKID จำเป็นต้องมีบัญชี Claude ของ Anthropic หรือไม่
+        คำตอบสำหรับชุดติดตั้งและการใช้งานตามค่าที่ระบบตั้งไว้ให้คือ <strong>ไม่จำเป็น</strong>
+      </p>
+
+      <div class="grid-2">
+        <div class="tile">
+          <div class="kicker">ต้องมี</div>
+          <h4>สามสิ่งนี้เพียงพอต่อการเริ่มต้น</h4>
+          <p>
+            หนึ่ง แอป AGENTKID<br />
+            สอง Claude Code CLI ในฐานะเครื่องมือรันเอเจนต์ (ติดตั้งเองหรือใช้ปุ่มติดตั้งอัตโนมัติ)<br />
+            สาม คีย์ API ของผู้ให้บริการ AI ที่องค์กรเลือกใช้
+          </p>
+        </div>
+        <div class="tile">
+          <div class="kicker">ไม่บังคับ</div>
+          <h4>บัญชี Claude.ai / แพ็ก Max หรือ Pro</h4>
+          <p>
+            ไม่ต้องสมัครหรือเข้าสู่ระบบบัญชี Claude เพื่อเริ่มใช้ AGENTKID
+            เมื่อตั้งให้เรียกผู้ให้บริการ AI ภายนอกแล้ว เช่นเดียวกัน ไม่ต้องมีบัญชี ChatGPT เพื่อให้ AGENTKID ทำงาน
+          </p>
+        </div>
+      </div>
+
+      <p>
+        ข้อควรทราบ: หากเครื่องเคยเข้าสู่ระบบ Claude Code ด้วยบัญชี Anthropic มาก่อน
+        แถบสถานะของ Claude Code อาจยังแสดงชื่อองค์กรหรือข้อความเกี่ยวกับการคิดเงินแบบ API
+        นั่นเป็นส่วนติดต่อของ Claude Code เอง ไม่ได้หมายความว่าชุดติดตั้ง AGENTKID บังคับให้ใช้บัญชี Claude
+        เมื่อตั้งค่าเรียบร้อย การเรียกโมเดลจะไปยังผู้ให้บริการ AI ที่กำหนดไว้
+      </p>
+    </section>
+
+    <section id="stack">
+      <h2><span class="num">07</span>สถาปัตยกรรมและเทคโนโลยี</h2>
+
+      <div class="arch">AGENTKID (Electron 43 · electron-vite · React 18)
+├─ Renderer  — ส่วนติดต่อผู้ใช้: แท็บ แผงต่าง ๆ xterm.js การแสดงภาพ
+├─ Preload   — สะพานความปลอดภัย window.claia
+└─ Main
+     ├─ TabPtyManager  → node-pty → เรียกใช้คำสั่ง claude ต่อแท็บ
+     ├─ รีจิสทรีโมเดลและการตั้งค่า
+     ├─ คลังเซสชัน (Archive) — Claude: ~/.claude/projects · Cline: ~/.agentkid/cline-data/sessions
+     ├─ ไฟล์อ้างอิง (Sources) → .claude/rules + .clinerules (agentkid-sources.md)
+     └─ เซิร์ฟเวอร์ภาพในเครื่อง + เครื่องมือ MCP ชื่อ display_image
+
+ค่าเริ่มต้นเมื่อเปิดเซสชัน
+  Claude Code CLI  ──ส่งคำขอไปที่──►  ผู้ให้บริการ AI ที่ตั้งไว้
+                                      (เปลี่ยนได้ตามนโยบายองค์กร)</div>
+
+      <h3>องค์ประกอบหลัก</h3>
+      <table>
+        <thead>
+          <tr><th>ชั้นงาน</th><th>เทคโนโลยี</th><th>บทบาท</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>แอปเดสก์ท็อป</td>
+            <td>Electron 43, electron-builder</td>
+            <td>แพ็กเกจสำหรับ macOS, Windows และ Linux</td>
+          </tr>
+          <tr>
+            <td>ส่วนติดต่อผู้ใช้</td>
+            <td>React 18, TypeScript 5.7, Vite 6</td>
+            <td>หน้าต่างหลัก แผงตั้งค่า คลังเซสชัน และไฟล์อ้างอิง (Sources)</td>
+          </tr>
+          <tr>
+            <td>เทอร์มินัล</td>
+            <td>xterm.js และส่วนเสริม, node-pty</td>
+            <td>เซสชันโต้ตอบกับ Claude Code แบบเต็มหน้าต่าง</td>
+          </tr>
+          <tr>
+            <td>Runtime ของเอเจนต์</td>
+            <td>Claude Code CLI</td>
+            <td>อ่านและแก้ไขไฟล์ รันเชลล์ และทำงานหลายขั้นตอน</td>
+          </tr>
+          <tr>
+            <td>บริการประมวลผลโมเดล</td>
+            <td>ผู้ให้บริการ AI ที่ตั้งค่าได้</td>
+            <td>รับคำขอจาก Claude Code ผ่านที่อยู่บริการและคีย์ API ที่องค์กรกำหนด</td>
+          </tr>
+          <tr>
+            <td>ภาพในเซสชัน</td>
+            <td>MCP SDK และ HTTP บนเครื่อง</td>
+            <td>แสดงภาพขนาดย่อในเซสชัน และขยายเมื่อผู้ใช้คลิก</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="backend">
+      <h2><span class="num">08</span>บริการ AI และโมเดลที่เรียกใช้</h2>
+      <p class="lead">
+        AGENTKID ไม่ได้ผูกกับผู้ให้บริการ AI รายใดรายหนึ่งถาวร
+        สิ่งที่ผลิตภัณฑ์ทำคือให้ตั้ง <strong>ที่อยู่บริการ (API Endpoint)</strong> <strong>คีย์เข้าถึง</strong> และ <strong>ชื่อโมเดล</strong>
+        แล้วส่งต่อให้ Claude Code ใช้ตอนเปิดเซสชัน
+      </p>
+      <p>
+        ดังนั้นองค์กรสามารถเลือกผู้ให้บริการและโมเดลตามนโยบาย งบประมาณ หรือสัญญาจัดซื้อ
+        และเปลี่ยนได้ภายหลังผ่านแผงตั้งค่า โดยไม่ต้องเปลี่ยนตัวแอป AGENTKID ทั้งก้อน
+      </p>
+
+      <div class="callout">
+        <p class="eyebrow">ค่าเริ่มต้นของการติดตั้ง</p>
+        <p style="margin:0;">
+          แต่ละชุดติดตั้งอาจมีผู้ให้บริการ AI และโมเดลเริ่มต้นตามที่องค์กรกำหนดไว้ล่วงหน้า
+          ผู้ใช้ทั่วไปจึงเริ่มงานได้โดยไม่ต้องตั้งค่าทางเทคนิคเอง
+          และผู้ดูแลระบบสามารถเปลี่ยนที่อยู่บริการ คีย์ หรือโมเดลได้ภายหลังผ่านแผงตั้งค่า
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="tile">
+          <div class="kicker">สิ่งที่ตั้งได้</div>
+          <h4>ที่อยู่บริการ · คีย์ · ชื่อโมเดล</h4>
+          <p>บันทึกในรายการโมเดลของแอป และส่งเป็นค่าสภาพแวดล้อมตอนเปิดเซสชัน เช่น ที่อยู่ API และโทเคนเข้าถึง</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">ผลที่ได้</div>
+          <h4>ผู้ใช้ทั่วไปเริ่มงานได้ทันที</h4>
+          <p>เมื่อผู้ดูแลระบบตั้งค่าไว้แล้ว ผู้ใช้ไม่ต้องไปจำที่อยู่เซิร์ฟเวอร์หรือเลือกโมเดลเองทุกครั้ง</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2><span class="num">09</span>ความสามารถหลัก</h2>
+
+      <h3>การเริ่มต้นใช้งาน</h3>
+      <ul>
+        <li>ตรวจสอบว่ามีคำสั่ง <code>claude</code> บนเครื่องหรือไม่</li>
+        <li>รองรับการติดตั้งอัตโนมัติของ Node.js และ Claude Code CLI เมื่อเครื่องยังไม่พร้อม</li>
+        <li>ตั้งผู้ให้บริการ AI และโมเดลเริ่มต้นให้พร้อมใช้งานตามการติดตั้ง</li>
+        <li>มีหน้าตั้งค่าครั้งแรกสำหรับเลือกโฟลเดอร์ทำงานและโมเดล</li>
+      </ul>
+
+      <h3>เซสชันและแท็บ</h3>
+      <ul>
+        <li>เปิดได้หลายแท็บ โดยแต่ละแท็บเป็นเซสชันอิสระ</li>
+        <li>รีสตาร์ทเซสชันได้จากแถบสถานะ เมนู หรือทางลัดแป้นพิมพ์</li>
+        <li>ทำงานแบบหน้าต่างเดียว หากเปิดแอปซ้ำจะกลับไปยังหน้าต่างเดิม</li>
+      </ul>
+
+      <h3>คลังเซสชันและไฟล์อ้างอิง (Sources)</h3>
+      <ul>
+        <li>เรียกดู ประวัติ ย้อนกลับ และลบเซสชันจากคลัง <strong>Archive</strong></li>
+        <li>
+          แนบไฟล์ โฟลเดอร์ หรือลิงก์เว็บเข้ากับโฟลเดอร์งาน เพื่อให้เอเจนต์อ่านประกอบได้ระหว่างทำงาน
+          ฟีเจอร์นี้ในแอปเรียกว่า <strong>Sources</strong> ไม่ใช่คลังความรู้ทั่วไปแบบวิกิหรือห้องสมุดเอกสาร
+        </li>
+      </ul>
+
+      <h3>ภาพในเซสชัน</h3>
+      <ul>
+        <li>รองรับการวางรูปจากคลิปบอร์ดและการลากวางไฟล์รูป</li>
+        <li>แสดงเป็นภาพขนาดย่อเป็นค่าเริ่มต้น เพื่อไม่บดบังการสนทนา และขยายเมื่อผู้ใช้คลิก</li>
+      </ul>
+    </section>
+
+    <section id="usecase">
+      <h2><span class="num">10</span>ขอบเขตงานและบริบทองค์กร</h2>
+      <p>
+        AGENTKID ใช้กับงานที่ต้องอยู่กับโฟลเดอร์โปรเจกต์ ไฟล์ สคริปต์ และคำสั่งบนเครื่อง
+        ไม่ได้จำกัดเฉพาะศูนย์ข้อมูลหรือความมั่นคงปลอดภัยไซเบอร์
+        และไม่ได้มีเครื่องมือเฉพาะทางของโดเมนเหล่านั้นในตัวผลิตภัณฑ์
+      </p>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="kicker">งานโปรเจกต์ทั่วไป</div>
+          <h4>อ่านโค้ด แก้ไฟล์ และรันคำสั่งบนเครื่อง</h4>
+          <p>เปิดโฟลเดอร์งานจริง แนบ Sources ที่จำเป็น แล้วให้เอเจนต์ผ่าน Claude Code CLI ช่วยทำงานหลายขั้นตอน</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">บริบทองค์กร</div>
+          <h4>แพลตฟอร์ม · ปฏิบัติการ · ความมั่นคงปลอดภัย</h4>
+          <p>ทีมที่ทำงานกับไฟล์จริงและต้องการแอปติดตั้งมาตรฐานของหน่วยงาน สามารถใช้ AGENTKID เป็นเปลือกงานได้</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">บริบทที่ติดโฟลเดอร์งาน</div>
+          <h4>Sources และประวัติเซสชันบนเครื่อง</h4>
+          <p>Sources เขียนเข้ากฎของโฟลเดอร์งาน และ Archive อ่านจากบันทึกเซสชันบนเครื่อง เป็นการจัดระเบียบบนเดสก์ท็อป ไม่ใช่คลังความรู้บนคลาวด์</p>
+        </div>
+        <div class="tile">
+          <div class="kicker">บริการ AI ที่ตั้งค่าได้</div>
+          <h4>Endpoint · คีย์ · ชื่อโมเดล</h4>
+          <p>องค์กรกำหนดผู้ให้บริการและโมเดลผ่านแผงตั้งค่าได้ โดยไม่ต้องเปลี่ยนตัวแอปทั้งก้อน</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ops">
+      <h2><span class="num">11</span>การติดตั้งและไฟล์ตั้งค่า</h2>
+
+      <h3>ข้อกำหนดเบื้องต้น</h3>
+      <ul>
+        <li>เครื่องเดสก์ท็อปที่รองรับ macOS, Windows หรือ Linux</li>
+        <li>การเชื่อมต่ออินเทอร์เน็ตสำหรับเรียกใช้ผู้ให้บริการ AI ที่ตั้งไว้ และสำหรับการติดตั้งอัตโนมัติ</li>
+        <li>
+          Claude Code CLI ซึ่งติดตั้งเองหรือติดตั้งผ่านปุ่มในแอปได้
+          — ก่อนช่วยติดตั้ง CLI ผู้ใช้ต้องยอมรับข้อกำหนดของ Anthropic ในหน้าจอติดตั้ง
+        </li>
+        <li>
+          ค่าเริ่มต้นด้านความเสี่ยง: ไม่เชื่อถือโฟลเดอร์ทำงานอัตโนมัติ
+          และไม่เขียน <span class="path">~/.claude/settings.json</span> โดยไม่ได้รับความยินยอม
+          (ส่งค่าโมเดลผ่าน env ตอนเปิดเซสชัน)
+        </li>
+      </ul>
+
+      <h3>ไฟล์สำคัญหลังติดตั้ง</h3>
+      <table>
+        <thead>
+          <tr><th>ตำแหน่งไฟล์</th><th>หน้าที่</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="path">~/.claude/agentkid-settings.json</span></td>
+            <td>ค่าการทำงานของแอป AGENTKID</td>
+          </tr>
+          <tr>
+            <td><span class="path">~/.claude/cliai-models.json</span></td>
+            <td>รายการโมเดลที่ลงทะเบียนไว้</td>
+          </tr>
+          <tr>
+            <td><span class="path">~/.claude/settings.json</span></td>
+            <td>
+              ค่าสภาพแวดล้อมของ Claude Code (ทางเลือก) — เขียนเฉพาะเมื่อผู้ใช้ยินยอม
+              ค่าเริ่มต้นส่งที่อยู่บริการและคีย์ผ่าน env ตอนเปิดเซสชัน
+            </td>
+          </tr>
+          <tr>
+            <td><span class="path">~/.claude/agentkid-sources.json</span></td>
+            <td>รายการไฟล์อ้างอิง (Sources) แยกตามโฟลเดอร์งาน</td>
+          </tr>
+          <tr>
+            <td><span class="path">~/.claude/projects/…</span></td>
+            <td>บันทึกเซสชันสำหรับคลัง <strong>Archive</strong></td>
+          </tr>
+          <tr>
+            <td><span class="path">~/.agentkid/runtime/</span></td>
+            <td>สภาพแวดล้อม Node.js และ Claude Code CLI จากปุ่มติดตั้งอัตโนมัติ</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="security">
+      <h2><span class="num">12</span>ความปลอดภัยและการกำกับดูแล</h2>
+      <ul>
+        <li>ตัวเลือกข้ามการยืนยันสิทธิ์ถูกปิดเป็นค่าเริ่มต้น และเปิดใช้ได้เฉพาะเมื่อผู้ใช้เลือกเอง</li>
+        <li>บริการแสดงภาพทำงานเฉพาะบนที่อยู่เครื่องท้องถิ่น</li>
+        <li>คีย์ API เก็บไว้ในเครื่องผู้ใช้ ไม่ได้ฝังอยู่ในไฟล์ติดตั้งของแอป</li>
+        <li>ไฟล์อ้างอิง (Sources) มีการจำกัดชนิดไฟล์และขนาดไฟล์ที่แนบได้</li>
+        <li>AGENTKID เป็นชั้นเสริมของกระบวนการทำงาน แต่ไม่ได้ทดแทนนโยบายความปลอดภัยของหน่วยงาน</li>
+      </ul>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2><span class="num">13</span>คำถามที่พบบ่อย</h2>
+
+      <details>
+        <summary>AGENTKID ยังเกี่ยวข้องกับ Claude อยู่หรือไม่</summary>
+        <p>
+          เกี่ยวข้องในฐานะที่ใช้ Claude Code CLI เป็น Runtime ของเอเจนต์
+          แต่เมื่อเปิดใช้ตามค่าที่ระบบตั้งไว้ ระบบจะเรียกผู้ให้บริการ AI และโมเดลที่กำหนดให้โดยอัตโนมัติ
+          จึงไม่จำเป็นต้องใช้แพ็กสมาชิก Claude.ai เพื่อเริ่มต้นใช้งาน
+        </p>
+      </details>
+
+      <details>
+        <summary>AGENTKID ต่างจาก Codex อย่างไร</summary>
+        <p>
+          Codex เป็น Coding Agent ของ OpenAI ทั้งในรูปแบบ CLI และโหมดในแอป ChatGPT
+          AGENTKID เป็นแอปองค์กรที่ครอบ Claude Code CLI เป็น Runtime
+          เป็นคนละค่าย คนละบัญชี และคนละชั้นผลิตภัณฑ์
+        </p>
+      </details>
+
+      <details>
+        <summary>หากมี Claude Code หรือแอป Claude Code อยู่แล้ว ยังจำเป็นต้องใช้ AGENTKID หรือไม่</summary>
+        <p>
+          ไม่จำเป็นเสมอไป หากหน่วยงานใช้ผลิตภัณฑ์ Anthropic โดยตรงอยู่แล้ว
+          AGENTKID มีบทบาทเมื่อต้องการชุดติดตั้งของตนเอง การตั้งผู้ให้บริการ AI ในแอป
+          และแผงแท็บ Archive และ Sources รอบ Claude Code CLI เป็นมาตรฐานของทีม
+        </p>
+      </details>
+
+      <details>
+        <summary>เหตุใดจึงไม่ให้ทุกคนใช้เพียง ChatGPT</summary>
+        <p>
+          ChatGPT รวมถึงโหมด Codex เหมาะกับทีมที่อยู่บนระบบนิเวศ OpenAI
+          AGENTKID เหมาะเมื่อต้องการแอปติดตั้งรอบ Claude Code CLI และตั้ง Endpoint รวมถึงโมเดลเองได้
+          เป็นทางเลือกคนละชั้นผลิตภัณฑ์
+        </p>
+      </details>
+
+      <details>
+        <summary>ต้องมีบัญชี Claude เมื่อติดตั้งหรือไม่</summary>
+        <p>
+          ไม่จำเป็นเมื่อใช้งานตามค่าที่ระบบตั้งไว้ เพียงมีแอป AGENTKID, Claude Code CLI
+          และคีย์ API ของผู้ให้บริการ AI ที่องค์กรเลือก
+        </p>
+      </details>
+
+      <details>
+        <summary>ใช้งานบนโทรศัพท์หรือแท็บเล็ตได้หรือไม่</summary>
+        <p>
+          ยังไม่ได้ในฐานะแอปติดตั้งโดยตรง หากจำเป็นต้องเข้าถึงจากแท็บเล็ต ให้เชื่อมต่อระยะไกลเข้าสู่เครื่องเดสก์ท็อปที่รัน AGENTKID
+        </p>
+      </details>
+
+      <details>
+        <summary>เอกสารคุณลักษณะข้อกำหนดที่เกี่ยวข้องอยู่ที่ใด</summary>
+        <p>
+          ดูเอกสารคู่ขนานในโฟลเดอร์เดียวกันที่
+          <span class="path">docs/AGENTKID-delivery.html</span>
+          ซึ่งเน้นรายละเอียดเชิงคุณลักษณะและการส่งมอบ
+          ส่วนเอกสารฉบับนี้จัดทำเพื่ออธิบายผลิตภัณฑ์ ที่ไปที่มา และตำแหน่งเทียบกับเครื่องมือใกล้เคียงให้ผู้อ่านทั่วไปเข้าใจ
+        </p>
+      </details>
+    </section>
+
+    <footer class="doc-foot">
+      <div>
+        <div class="brand">AGENTKID</div>
+        <div>เอเจนต์ AI บนเดสก์ท็อป สำหรับทำงานและเขียนโปรแกรม</div>
+      </div>
+      <div style="text-align:right">
+        <div>เปิดด้วยเบราว์เซอร์ · สั่งพิมพ์หรือบันทึกเป็น PDF ได้</div>
+        <div style="margin-top:4px;">docs/AGENTKID-explained.html</div>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

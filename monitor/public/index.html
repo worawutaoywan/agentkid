@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGENTKID · Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0e0e10; --panel:#16161a; --elev:#1c1c21; --line:#2a2a31; --text:#f0ebe3;
+      --mute:#8b857b; --soft:#b7b0a4; --accent:#c4a574; --ok:#7dba8a;
+      --openai:#6ab0ff; --zai:#9ad27a; --claude:#d4a06a; --danger:#d88a7a; --hdr:56px;
+    }
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--text);
+      background:radial-gradient(900px 420px at 6% -10%,rgba(196,165,116,.1),transparent 55%),var(--bg)}
+    .topnav{height:var(--hdr);display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid var(--line);
+      background:#121214;position:sticky;top:0;z-index:40}
+    .brand{font-size:14px;font-weight:700;letter-spacing:.04em;margin-right:8px}
+    .nav{display:flex;gap:4px;align-items:center}.nav a,.nav .dd-btn{text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;font-family:inherit}
+    .nav a:hover,.nav .dd-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+    .nav a.active{color:var(--accent);border-color:rgba(196,165,116,.35);background:rgba(196,165,116,.08)}
+    .nav-dd{position:relative}
+    .nav-dd .dd-btn{display:inline-flex;align-items:center;gap:5px}
+    .nav-dd .dd-btn::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.7}
+    .nav-dd .dd-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--elev);box-shadow:0 12px 32px rgba(0,0,0,.45);display:none;z-index:30}
+    .nav-dd.open .dd-menu{display:block}
+    .nav-dd .dd-menu a{display:block;padding:9px 12px;border-radius:8px;color:var(--text);font-size:12px;font-weight:600}
+    .nav-dd .dd-menu a:hover{background:rgba(196,165,116,.1);color:var(--accent)}
+    .nav-dd .dd-menu .hint{display:block;color:var(--mute);font-size:10px;font-weight:500;margin-top:2px}
+    .nav-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .live{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--mute);font-family:"IBM Plex Mono",monospace;
+      padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--elev)}
+    .dot{width:7px;height:7px;border-radius:99px;background:var(--mute)}
+    .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(125,186,138,.22)}
+    .screen{padding:10px 14px 8px;display:grid;grid-template-rows:auto auto;gap:8px;max-width:1280px;margin:0 auto}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.35fr;gap:8px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+    .card .label{color:var(--mute);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:550}
+    .card .value{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+    .card .hint{color:var(--mute);font-size:10.5px;margin-top:3px;line-height:1.35}
+    .cmp{display:grid;gap:4px;padding:8px 12px}
+    .cmp .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+    .cmp .row strong{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600}
+    .bar{height:7px;border-radius:99px;background:#24242a;overflow:hidden;display:flex;margin-top:2px}
+    .bar span{display:block;height:100%;min-width:0}.bar .zai{background:var(--zai)}.bar .openai{background:var(--openai)}.bar .claude{background:var(--claude)}
+    .cmp .note{color:var(--mute);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .live-pane{display:grid;grid-template-rows:auto auto;min-height:0}
+    .live-pane .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 6px}
+    .live-pane .head h2{margin:0;font-size:12px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+    .live-pane .head .count{font-size:11px;color:var(--mute);font-family:"IBM Plex Mono",monospace}
+    #feed{max-height:min(280px,32dvh);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:2px 10px}
+    .evt{display:grid;grid-template-columns:118px 1fr auto;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12px;align-items:start}
+    .evt:last-child{border-bottom:none}.evt .meta{color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:10.5px}
+    .evt .route{display:none}
+    .evt .route.on{display:inline-flex;align-items:center;gap:6px;margin:5px 0 0;padding:3px 8px 3px 6px;border-radius:8px;border:1px solid rgba(196,165,116,.32);background:rgba(196,165,116,.08);font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.2;color:var(--soft);max-width:100%;flex-wrap:wrap}
+    .evt .route .from{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(139,133,123,.55)}
+    .evt .route .sep{color:var(--accent);font-weight:700;letter-spacing:-.02em}
+    .evt .route .to{color:var(--text);font-weight:650}
+    .evt .route .mark{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:rgba(196,165,116,.18);color:var(--accent);font-size:10px;font-weight:800;flex-shrink:0}
+    .evt .route.deny{border-color:rgba(216,138,122,.4);background:rgba(216,138,122,.08)}
+    .evt .route.deny .mark{background:rgba(216,138,122,.18);color:var(--danger)}
+    .flash{animation:flash .75s ease}@keyframes flash{from{background:rgba(196,165,116,.16)}to{background:transparent}}
+    .tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10px;border:1px solid var(--line);font-weight:550;vertical-align:middle}
+    .tag.openai{color:var(--openai);border-color:rgba(106,176,255,.35);background:rgba(106,176,255,.08)}
+    .tag.zai{color:var(--zai);border-color:rgba(154,210,122,.35);background:rgba(154,210,122,.08)}
+    .tag.claude{color:var(--claude);border-color:rgba(212,160,106,.4);background:rgba(212,160,106,.08)}
+    .tag.harbor{color:#9bb7e8;border-color:rgba(155,183,232,.4);background:rgba(155,183,232,.1)}
+    .tag.lock{color:var(--danger);border-color:rgba(216,138,122,.4);background:rgba(216,138,122,.1)}
+    .tag.ok{color:var(--ok);border-color:rgba(125,186,138,.35);background:rgba(125,186,138,.1)}
+    .tag.live{color:#f0d089;border-color:rgba(240,208,137,.4);background:rgba(240,208,137,.1)}
+    .tag.live.pulse{animation:livePulse 1.6s ease infinite}
+    .tag.stale{color:var(--mute);border-color:var(--line);background:rgba(255,255,255,.04)}
+    .tag.off{color:var(--mute);border-color:var(--line);background:rgba(255,255,255,.03)}
+    @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
+    .evt.pending{opacity:.92}
+    .evt.pending.stale{opacity:.72}
+    .evt.pending .num{color:var(--mute)}
+    .bar .harbor{background:#9bb7e8}
+    .btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+    .btn.primary{background:var(--accent);color:#1a160f;border-color:transparent}
+    .gate{max-width:420px;margin:14vh auto;padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent),var(--panel);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    .gate h2{margin:0 0 6px;font-size:22px}
+    .gate p{margin:0 0 18px;color:var(--mute);font-size:13px;line-height:1.45}
+    .gate label{display:block;font-size:11px;color:var(--mute);margin:0 0 4px}
+    .gate input{width:100%;background:#0b0b10;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:14px;margin-bottom:12px}
+    .gate .err{color:var(--danger);font-size:12px;min-height:18px;margin-bottom:8px}
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 16px;min-height:96px}
+    .empty h3{margin:0 0 4px;font-size:13px;font-weight:650}.empty p{margin:0;color:var(--mute);font-size:12px;line-height:1.45;max-width:380px}
+    .empty .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+    .mask{letter-spacing:.04em;color:var(--mute)}
+    .device-note{margin:0 0 8px;color:var(--mute);font-size:11.5px;line-height:1.4}
+    .device-note a{color:var(--accent);text-decoration:none;font-weight:600}
+    .deep{max-width:1280px;margin:0 auto;padding:8px 14px 40px;border-top:1px solid var(--line)}
+    .deep>.lead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0 12px}
+    .deep>.lead h2{margin:0;font-size:13px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+    .deep>.lead p{margin:0;color:var(--mute);font-size:12px}
+    .deep-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}
+    .deep .card{padding:12px 14px}.stack{display:flex;flex-direction:column;gap:10px}
+    .section{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+    .section h3{font-size:11px;margin:0;color:var(--mute);letter-spacing:.05em;text-transform:uppercase;font-weight:600}
+    .section .count{font-size:11px;color:var(--mute);font-family:"IBM Plex Mono",monospace}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{color:var(--mute);font-weight:550;font-size:10px;letter-spacing:.05em} tr:last-child td{border-bottom:none}
+    td.num{font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace;font-size:11px}
+    .models{color:var(--mute);font-size:10.5px;margin-top:2px;line-height:1.35}
+    .table-wrap{overflow-x:auto;max-height:280px;overflow-y:auto}
+    @media(max-width:1100px){.kpis{grid-template-columns:repeat(4,1fr)}.cmp{grid-column:1/-1}}
+    @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}#feed{max-height:220px}.deep-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand">AGENTKID</div>
+    <nav class="nav">
+      <a class="active" href="/">Monitor</a>
+      <a href="/control">Control</a>
+      <a href="/guide">วิธีใช้</a>
+      <a href="/download">ดาวน์โหลด</a>
+    </nav>
+    <div class="nav-right">
+      <div class="live"><span class="dot" id="dot"></span><span id="conn">connecting…</span></div>
+      <button type="button" class="btn" id="logoutBtn" hidden>ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <div id="loginGate" class="gate" hidden>
+    <h2>เข้าสู่ Monitor</h2>
+    <p>หน้านี้สำหรับผู้ดูแล — ใช้รหัสผ่านเดียวกับ Control</p>
+    <label>รหัสผ่าน</label>
+    <input id="loginPassword" type="password" placeholder="รหัสผ่านเว็บ" autocomplete="current-password" />
+    <div class="err" id="loginErr"></div>
+    <button type="button" class="btn primary" id="loginBtn" style="width:100%">เข้าสู่ระบบ</button>
+  </div>
+
+  <div id="monitorApp" hidden>
+  <section class="screen">
+    <div class="kpis">
+      <div class="card"><div class="label">Cost รวม</div><div class="value" id="totalCost">$0.0000</div><div class="hint" id="turnCount">รอ turn จาก AgentKid</div></div>
+      <div class="card"><div class="label">Input tokens</div><div class="value" id="totalIn">0</div><div class="hint">ใช้คำนวณย้อนกลับต้นทุน</div></div>
+      <div class="card"><div class="label">Output tokens</div><div class="value" id="totalOut">0</div><div class="hint">ใช้คำนวณย้อนกลับต้นทุน</div></div>
+      <div class="card"><div class="label">Devices</div><div class="value" id="deviceCount">0</div><div class="hint" id="errorCount">0 errors</div></div>
+      <div class="card cmp">
+        <div class="label">เทียบอัตรา 4 กลุ่ม</div>
+        <div class="row"><span class="tag zai">Z.AI</span><strong id="zaiCost">$0.0000</strong></div>
+        <div class="row"><span class="tag openai">OpenAI</span><strong id="oaiCost">$0.0000</strong></div>
+        <div class="row"><span class="tag claude">Claude</span><strong id="claudeCost">$0.0000</strong></div>
+        <div class="row"><span class="tag harbor">Harbor</span><strong id="harborCost">$0.0000</strong></div>
+        <div class="bar" id="cmpBar"><span class="zai" style="width:25%"></span><span class="openai" style="width:25%"></span><span class="claude" style="width:25%"></span><span class="harbor" style="width:25%"></span></div>
+        <div class="note" id="cmpNote">รอข้อมูล realtime</div>
+      </div>
+    </div>
+    <div class="live-pane">
+      <div class="head"><h2>Realtime feed</h2><span class="count" id="feedCount">listening…</span></div>
+      <div id="feed">
+        <div class="empty" id="feedEmpty">
+          <h3>รอ turn แรก</h3>
+          <p>เรียงจากปัจจุบันถอยหลัง · สัญลักษณ์ ⇄ เฉพาะเทิร์นที่ย้ายเส้นทางจริง</p>
+          <div class="chips"><span class="tag zai">Z.AI</span><span class="tag openai">OpenAI</span><span class="tag claude">Claude</span><span class="tag harbor">Harbor</span></div>
+        </div>
+        <div id="feedList" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="deep">
+    <div class="lead">
+      <h2>การวิเคราะห์ต้นทุน</h2>
+      <p>คำนวณย้อนกลับจาก token และค่าใช้จ่ายจริง · เฉลี่ยต่อเทิร์น · อัตราต่อ 1M token · เปรียบเทียบ workload เดียวกัน</p>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="section">
+        <h3>โมเดลใน Control</h3>
+        <span class="count" id="catalogCount">0 models</span>
+      </div>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:12px;line-height:1.45">
+        รายการครบจาก Control · รวมโมเดลที่ไม่ Push ไปแอป · จับคู่กับ usage จริงเมื่อมี
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>บนแอป</th>
+              <th>Turns</th>
+              <th>Tokens</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody id="byCatalog"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="section">
+        <h3>ต้นทุนต่อหน่วยตามผู้ให้บริการ</h3>
+        <span class="count" id="unitMethod">cost ÷ tokens</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Turns</th>
+              <th>Input</th>
+              <th>Output</th>
+              <th>Cost</th>
+              <th>เฉลี่ย / turn</th>
+              <th>$ / 1M tok</th>
+              <th>อัตรา catalog</th>
+            </tr>
+          </thead>
+          <tbody id="byUnit"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="section">
+        <h3>เปรียบเทียบอัตราบน workload เดียวกัน</h3>
+        <span class="count" id="whatIfCount">what-if</span>
+      </div>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:12px;line-height:1.45">
+        นำจำนวน input/output token รวมทั้งหมดไปคูณอัตรา catalog ของแต่ละกลุ่ม
+        เพื่อเปรียบเทียบว่าราคาต่อหน่วยถูกต่างกันอย่างไร โดยไม่ขึ้นกับจำนวนครั้งที่ใช้จริง
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>กลุ่ม</th>
+              <th>Input / 1M</th>
+              <th>Output / 1M</th>
+              <th>ต้นทุนถ้าใช้ทั้งหมด</th>
+              <th>เทียบถูกสุด</th>
+            </tr>
+          </thead>
+          <tbody id="byWhatIf"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="deep-grid">
+      <div class="stack">
+        <div class="card"><div class="section"><h3>รายวัน</h3><span class="count" id="dayCount">0 days</span></div>
+          <div class="table-wrap"><table><thead><tr><th>วัน</th><th>Turns</th><th>Cost</th><th>Z.AI</th><th>OpenAI</th><th>Claude</th><th>Harbor</th></tr></thead><tbody id="byDay"></tbody></table></div></div>
+        <div class="card">
+          <div class="section">
+            <h3>ใครใช้ · จากที่ไหน</h3>
+            <span class="count" id="deviceSectionCount">0 devices</span>
+          </div>
+          <p class="device-note" id="devicePrivacyNote" hidden></p>
+          <div class="table-wrap"><table><thead><tr><th>เครื่อง / User</th><th>IP</th><th>Turns</th><th>Cost</th><th>Models</th></tr></thead><tbody id="byDevice"></tbody></table></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="section"><h3>โมเดล</h3><span class="count" id="modelCount">0 models</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Model</th><th>Provider</th><th>Turns</th><th>Tokens</th><th>เฉลี่ย / turn</th><th>$ / 1M</th><th>Cost</th></tr></thead><tbody id="byModel"></tbody></table></div></div>
+        <div class="card"><div class="section"><h3>อัตรา catalog (USD / 1M)</h3><span class="count">ประมาณการ</span></div>
+          <div class="table-wrap"><table><thead><tr><th>กลุ่ม</th><th>Input</th><th>Output</th></tr></thead><tbody id="pricing"></tbody></table></div></div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <script>
+    const $=id=>document.getElementById(id)
+    const money=n=>'$'+(Number(n)||0).toFixed(4)
+    const money2=n=>'$'+(Number(n)||0).toFixed(2)
+    const num=n=>new Intl.NumberFormat('en-US').format(Number(n)||0)
+    const names={'z.ai':'Z.AI',openai:'OpenAI',anthropic:'Claude',modelharbor:'ModelHarbor'}
+    let controlAuthed = false
+    let latestSummary = null
+    let started = false
+    const pc=p=>{
+      const s=String(p||'').toLowerCase()
+      if(s==='modelharbor'||s.includes('harbor')) return 'harbor'
+      if(s==='openai'||(s.includes('openai')&&!s.includes('compatible'))) return 'openai'
+      if(s==='z.ai'||s.includes('glm')||s.includes('compatible')) return 'zai'
+      if(s.includes('anthropic')||s.includes('claude')) return 'claude'
+      return ''
+    }
+    function maskHost(v){
+      const s=String(v||'').trim()
+      if(!s) return '—'
+      if(s.length<=4) return '••••'
+      return s.slice(0,2)+'••••'+s.slice(-2)
+    }
+    function maskUser(v){
+      const s=String(v||'').trim()
+      if(!s) return '—'
+      if(s.length<=3) return '•••'
+      return s.slice(0,1)+'••••'
+    }
+    function maskIp(v){
+      const s=String(v||'').trim()
+      if(!s) return '—'
+      const parts=s.replace(/^::ffff:/,'').split('.')
+      if(parts.length===4) return parts[0]+'.'+parts[1]+'.*.*'
+      if(s.includes(':')) return s.split(':').slice(0,2).join(':')+':****'
+      return '•••.•••'
+    }
+    function refreshAuth(){
+      return fetch('/api/auth/me',{credentials:'same-origin'})
+        .then(r=>r.json())
+        .then(j=>{
+          controlAuthed=Boolean(j&&j.ok)
+          if(latestSummary) renderSummary(latestSummary)
+          document.querySelectorAll('#feedList .evt').forEach(row=>{
+            const meta=row.querySelector('.evt-who')
+            if(!meta) return
+            const host=row.dataset.host||''
+            const user=row.dataset.user||''
+            const ip=row.dataset.ip||''
+            meta.textContent = `${host} · ${user} · ${ip}`
+          })
+          return controlAuthed
+        })
+        .catch(()=>{ controlAuthed=false; return false })
+    }
+    function emptyRow(cols,title,detail){return `<tr><td colspan="${cols}"><div class="empty" style="min-height:88px;padding:18px 8px"><h3 style="font-size:13px">${title}</h3><p>${detail}</p></div></td></tr>`}
+    function ensureFeedMode(has){$('feedEmpty').hidden=has;$('feedList').hidden=!has;$('feedCount').textContent=has?num($('feedList').children.length)+' recent · ใหม่→เก่า':'listening'}
+    function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+    function feedKey(e){
+      if(!e) return ''
+      if(e.sessionId) return 's:'+e.sessionId
+      if(e.deviceId&&e.tabId) return 'd:'+e.deviceId+':'+e.tabId
+      return e.id ? 'i:'+e.id : ''
+    }
+    function isFeedEvent(e){return e&&(e.kind==='turn'||e.kind==='error'||e.kind==='turn_start')}
+    function eventTs(e){return Date.parse(e.ts||e.receivedAt||0)||0}
+    const PENDING_FRESH_MS = 2 * 60 * 1000
+    const PENDING_STALE_MS = 5 * 60 * 1000
+    function pendingAgeMs(e){
+      const t = eventTs(e)
+      return t ? Math.max(0, Date.now() - t) : 0
+    }
+    function isStalePending(e){
+      return e && e.kind === 'turn_start' && pendingAgeMs(e) >= PENDING_STALE_MS
+    }
+    function shortLabel(alias, model, id){
+      const a=String(alias||'').trim()
+      const m=String(model||'').trim()
+      const i=String(id||'').trim()
+      if(a) return a
+      if(m) return m
+      return i||'—'
+    }
+    function routeLine(e){
+      // Only annotate turns that actually reported a remap.
+      // Do NOT infer from live Control policy — that would re-label old feed rows.
+      if(e.routed!==true) return ''
+
+      const from=shortLabel(e.requestedAlias,e.requestedModel,e.requestedId||e.alias)
+      const to=shortLabel(e.effectiveAlias,e.effectiveModel,e.effectiveId||e.model)
+      if(!from||!to||from===to){
+        // still remapped if API model differs from requested model id string
+        const reqM=String(e.requestedModel||'').trim()
+        const usedM=String(e.effectiveModel||e.model||'').trim()
+        if(reqM&&usedM&&reqM!==usedM){
+          return `<div class="route on" title="${esc(reqM)} → ${esc(usedM)}"><span class="mark">⇄</span><span class="from">${esc(shortLabel(e.requestedAlias,reqM,''))}</span><span class="sep">⇢</span><span class="to">${esc(shortLabel(e.effectiveAlias,usedM,''))}</span></div>`
+        }
+        return ''
+      }
+      return `<div class="route on" title="${esc(from)} → ${esc(to)}"><span class="mark">⇄</span><span class="from">${esc(from)}</span><span class="sep">⇢</span><span class="to">${esc(to)}</span></div>`
+    }
+    function feedTitle(e){
+      if(e.routed===true){
+        const to=shortLabel(e.effectiveAlias,e.effectiveModel,e.effectiveId)
+        // vision handoff alias may already include "→"
+        if(to&&!String(to).includes('→')) return to
+        if(e.effectiveModel) return shortLabel(e.effectiveAlias,e.effectiveModel,e.effectiveId)
+      }
+      return e.requestedAlias||e.alias||e.model||e.modelId||e.kind
+    }
+    function feedProvider(e){
+      // Prefer effective target host/provider when remapped
+      if(e.routed===true && e.effectiveId){
+        // keep reported provider if already modelharbor/anthropic for target
+      }
+      return e.provider||'?'
+    }
+    function prependEvent(e, opts){
+      if(!isFeedEvent(e))return
+      // Drop ancient unfinished starts from the live feed entirely
+      if(e.kind==='turn_start' && pendingAgeMs(e) >= PENDING_STALE_MS * 3) return
+      const list=$('feedList')
+      const key=feedKey(e)
+      // Complete/error replaces in-progress turn_start for same session
+      if(key&&(e.kind==='turn'||e.kind==='error')){
+        for(const child of [...list.children]){
+          if(child.dataset.key===key&&child.dataset.kind==='turn_start') child.remove()
+        }
+      }
+      // Avoid duplicate turn_start rows
+      if(key&&e.kind==='turn_start'){
+        for(const child of list.children){
+          if(child.dataset.key===key&&child.dataset.kind==='turn_start') return
+        }
+      }
+      // Dedupe completed events by id
+      if(e.id){
+        for(const child of list.children){
+          if(child.dataset.id===e.id) return
+        }
+      }
+      const row=document.createElement('div')
+      const pending=e.kind==='turn_start'
+      const stale=pending && isStalePending(e)
+      const fresh=pending && !stale && pendingAgeMs(e) < PENDING_FRESH_MS
+      row.className='evt'+(pending?' pending':'')+(stale?' stale':'')+(opts&&opts.flash===false?'':' flash')
+      row.dataset.ts=String(eventTs(e))
+      row.dataset.kind=e.kind||''
+      if(key) row.dataset.key=key
+      if(e.id) row.dataset.id=e.id
+      row._feedEvent=e
+      const when=new Date(e.ts||e.receivedAt).toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit'})
+      const title=feedTitle(e)
+      const host=String(e.hostname||'')
+      const user=String(e.username||'')
+      const ip=String(e.remoteIp||'')
+      row.dataset.host=host
+      row.dataset.user=user
+      row.dataset.ip=ip
+      const who=`${esc(host)} · ${esc(user)} · ${esc(ip)}`
+      const statusTag=pending
+        ? (stale
+            ? ' <span class="tag stale">ไม่จบ</span>'
+            : ` <span class="tag live${fresh?' pulse':''}">กำลังรัน</span>`)
+        : (e.kind==='error' ? ' <span class="tag lock">error</span>' : '')
+      const nums=pending
+        ? (stale ? '—' : '…')
+        : `${num(e.inputTokens)}→${num(e.outputTokens)} · ${money(e.costUsd)}`
+      row.innerHTML=`<div class="meta">${when}</div><div><strong>${esc(title)}</strong> <span class="tag ${pc(feedProvider(e))}">${esc(feedProvider(e))}</span>${statusTag}${routeLine(e)}<div class="meta evt-who">${who}${e.error?' · '+esc(e.error):''}</div></div><div class="num">${nums}</div>`
+      let inserted=false
+      const ts=eventTs(e)
+      for(const child of list.children){
+        if(ts>=Number(child.dataset.ts||0)){list.insertBefore(row,child);inserted=true;break}
+      }
+      if(!inserted) list.appendChild(row)
+      while(list.children.length>50)list.removeChild(list.lastChild)
+      ensureFeedMode(true)
+      if(opts&&opts.flash!==false) list.scrollTop=0
+    }
+    function refreshPendingRows(){
+      const list=$('feedList')
+      if(!list) return
+      const pending=[...list.children].filter((c)=>c.dataset.kind==='turn_start'&&c._feedEvent)
+      for(const child of pending){
+        const e=child._feedEvent
+        child.remove()
+        prependEvent(e,{flash:false})
+      }
+      ensureFeedMode(list.children.length>0)
+    }
+    function loadFeedEvents(evs){
+      const list=$('feedList')
+      list.innerHTML=''
+      const raw=(evs||[]).filter(isFeedEvent).slice().sort((a,b)=>eventTs(b)-eventTs(a))
+      const done=new Set()
+      for(const e of raw){
+        if(e.kind==='turn'||e.kind==='error'){
+          const k=feedKey(e)
+          if(k) done.add(k)
+        }
+      }
+      const items=raw.filter(e=>{
+        if(e.kind!=='turn_start') return true
+        const k=feedKey(e)
+        if(k&&done.has(k)) return false
+        // hide very old unfinished starts
+        if(pendingAgeMs(e) >= PENDING_STALE_MS * 3) return false
+        return true
+      })
+      if(!items.length){ensureFeedMode(false);return}
+      items.forEach(e=>prependEvent(e,{flash:false}))
+    }
+    async function bootstrapFeed(){
+      try{
+        const r=await fetch('/api/events?limit=80&ts='+Date.now(),{credentials:'same-origin'})
+        if(r.status===401){ showLogin(); return }
+        const j=await r.json()
+        loadFeedEvents(j.events||[])
+      }catch{}
+    }
+    function renderSummary(s){
+      if(!s) return
+      const turns = Number(s.turnCount || 0)
+      const overall = s.overall || {}
+      $('totalCost').textContent = money(s.totalCostUsd)
+      $('totalIn').textContent = num(s.totalInputTokens)
+      $('totalOut').textContent = num(s.totalOutputTokens)
+      $('turnCount').textContent = turns
+        ? (num(turns) + ' turns · เฉลี่ย ' + money(overall.avgCostPerTurn) + '/turn · ' + money2(overall.observedUsdPer1M) + '/1M tok')
+        : 'ยังไม่มี turn'
+      $('deviceCount').textContent = num((s.byDevice || []).length)
+      $('errorCount').textContent = num(s.errorCount || 0) + ' errors'
+
+      const z = s.compare?.zai || {}
+      const o = s.compare?.openai || {}
+      const c = s.compare?.anthropic || {}
+      const h = s.compare?.modelharbor || {}
+      const zRate = z.observedUsdPer1M || 0, oRate = o.observedUsdPer1M || 0, cRate = c.observedUsdPer1M || 0, hRate = h.observedUsdPer1M || 0
+      $('zaiCost').textContent = z.totalTokens ? money2(zRate) + '/1M' : money(z.costUsd)
+      $('oaiCost').textContent = o.totalTokens ? money2(oRate) + '/1M' : money(o.costUsd)
+      $('claudeCost').textContent = c.totalTokens ? money2(cRate) + '/1M' : money(c.costUsd)
+      if ($('harborCost')) $('harborCost').textContent = h.totalTokens ? money2(hRate) + '/1M' : money(h.costUsd)
+
+      const rateSum = (zRate || 0) + (oRate || 0) + (cRate || 0) + (hRate || 0)
+      const zp = rateSum > 0 ? (100 * zRate) / rateSum : 25
+      const op = rateSum > 0 ? (100 * oRate) / rateSum : 25
+      const cp = rateSum > 0 ? (100 * cRate) / rateSum : 25
+      const hp = rateSum > 0 ? Math.max(0, 100 - zp - op - cp) : 25
+      $('cmpBar').innerHTML = `<span class="zai" style="width:${zp}%"></span><span class="openai" style="width:${op}%"></span><span class="claude" style="width:${cp}%"></span><span class="harbor" style="width:${hp}%"></span>`
+
+      if (!turns) {
+        $('cmpNote').textContent = 'พร้อมรับข้อมูลจาก AgentKid'
+      } else {
+        const bestRate = s.analysis?.cheapestObservedRate
+        const bestList = s.analysis?.cheapestListRate
+        const parts = []
+        if (bestRate) parts.push('อัตราจริงถูกสุด ' + (names[bestRate.key] || bestRate.label) + ' ' + money2(bestRate.observedUsdPer1M) + '/1M')
+        if (bestList) parts.push('catalog ถูกสุด ' + (names[bestList.key] || bestList.label))
+        if (s.compare?.savingsUsd) parts.push('ส่วนต่าง workload เดียวกัน ' + money(s.compare.savingsUsd))
+        $('cmpNote').textContent = parts.join(' · ') || 'วิเคราะห์จาก token และ cost'
+      }
+
+      const unitRows = s.analysis?.byProvider || s.byProvider || []
+      $('unitMethod').textContent = turns ? ('เฉลี่ยรวม ' + money(overall.avgCostPerTurn) + '/turn') : 'cost ÷ tokens'
+      $('byUnit').innerHTML = unitRows.length
+        ? unitRows.map(r => {
+            const catalog = (r.listInputPer1M != null)
+              ? ('$' + r.listInputPer1M + ' / $' + r.listOutputPer1M)
+              : '—'
+            return `<tr>
+              <td><span class="tag ${pc(r.provider)}">${esc(r.provider)}</span></td>
+              <td class="num">${num(r.turns)}</td>
+              <td class="num">${num(r.inputTokens)}</td>
+              <td class="num">${num(r.outputTokens)}</td>
+              <td class="num">${money(r.costUsd)}</td>
+              <td class="num">${money(r.avgCostPerTurn)}</td>
+              <td class="num">${money2(r.observedUsdPer1M)}</td>
+              <td class="num">${catalog}</td>
+            </tr>`
+          }).join('')
+        : emptyRow(8, 'ยังไม่มีข้อมูลต้นทุนต่อหน่วย', 'เมื่อมี turn ระบบจะย้อนคำนวณจาก token และ cost')
+
+      const whatIf = s.analysis?.whatIf || s.compare?.whatIf || []
+      const cheapestWhat = whatIf.length ? whatIf[0].costUsd : 0
+      $('whatIfCount').textContent = turns
+        ? (num(s.totalInputTokens) + ' in · ' + num(s.totalOutputTokens) + ' out')
+        : 'what-if'
+      $('byWhatIf').innerHTML = whatIf.length
+        ? whatIf.map((r, i) => {
+            const delta = r.costUsd - cheapestWhat
+            return `<tr>
+              <td><span class="tag ${pc(r.key)}">${esc(r.label || r.key)}</span>${i === 0 ? ' · ถูกสุด' : ''}</td>
+              <td class="num">$${r.inputPer1M}</td>
+              <td class="num">$${r.outputPer1M}</td>
+              <td class="num">${money(r.costUsd)}</td>
+              <td class="num">${i === 0 ? '—' : ('+' + money(delta))}</td>
+            </tr>`
+          }).join('')
+        : emptyRow(5, 'ยังไม่มี workload ให้เปรียบเทียบ', 'ใช้ token รวมจริงคูณอัตรา catalog ของแต่ละกลุ่ม')
+
+      $('pricing').innerHTML = Object.entries(s.pricing || {}).map(([k, v]) =>
+        `<tr><td>${esc(k)}</td><td class="num">$${v.inputPer1M}</td><td class="num">$${v.outputPer1M}</td></tr>`
+      ).join('')
+
+      const days = s.byDay || []
+      $('dayCount').textContent = num(days.length) + ' days'
+      $('byDay').innerHTML = days.length
+        ? days.map(d => `<tr><td>${d.day}</td><td class="num">${num(d.turns)}</td><td class="num">${money(d.costUsd)}</td><td class="num">${money(d.byProvider?.['z.ai'] || 0)}</td><td class="num">${money(d.byProvider?.openai || 0)}</td><td class="num">${money(d.byProvider?.anthropic || 0)}</td><td class="num">${money(d.byProvider?.modelharbor || 0)}</td></tr>`).join('')
+        : emptyRow(7, 'ยังไม่มีข้อมูลรายวัน', 'สรุปอัตโนมัติเมื่อมี turn')
+
+      const catalog = s.catalog || []
+      const meta = s.catalogMeta || {}
+      if ($('catalogCount')) {
+        $('catalogCount').textContent = meta.total
+          ? (`${num(meta.total)} · บนแอป ${num(meta.onApp)} · ซ่อน ${num(meta.hidden)}`)
+          : (num(catalog.length) + ' models')
+      }
+      if ($('byCatalog')) {
+        $('byCatalog').innerHTML = catalog.length
+          ? catalog.map(m => `<tr>
+              <td><strong>${esc(m.alias || m.model || m.id)}</strong><div class="models">${esc(m.model || '')}${m.baseHost ? ' · ' + esc(m.baseHost) : ''}</div></td>
+              <td><span class="tag ${pc(m.provider)}">${esc(m.provider || '?')}</span></td>
+              <td>${m.pushToApp ? '<span class="tag ok">แสดง</span>' : '<span class="tag off">ไม่ push</span>'}</td>
+              <td class="num">${num(m.turns)}</td>
+              <td class="num">${num(m.inputTokens)} / ${num(m.outputTokens)}</td>
+              <td class="num">${money(m.costUsd)}</td>
+            </tr>`).join('')
+          : emptyRow(6, 'ยังไม่มีโมเดลใน Control', 'เพิ่มโมเดลที่หน้า Control แล้วจะโผล่ที่นี่')
+      }
+
+      const models = s.byModel || []
+      $('modelCount').textContent = num(models.length) + ' used'
+      $('byModel').innerHTML = models.length
+        ? models.map(r => `<tr>
+            <td>${esc(r.label)}</td>
+            <td><span class="tag ${pc(r.provider)}">${esc(r.provider)}</span></td>
+            <td class="num">${num(r.turns)}</td>
+            <td class="num">${num(r.inputTokens)} / ${num(r.outputTokens)}</td>
+            <td class="num">${money(r.avgCostPerTurn)}</td>
+            <td class="num">${money2(r.observedUsdPer1M)}</td>
+            <td class="num">${money(r.costUsd)}</td>
+          </tr>`).join('')
+        : emptyRow(7, 'ยังไม่มีการใช้โมเดล', 'เมื่อมี turn ตารางนี้จะแยก cost และอัตรา')
+
+      const devices = s.byDevice || []
+      latestSummary = s
+      $('deviceSectionCount').textContent = num(devices.length) + ' devices'
+      const note = $('devicePrivacyNote')
+      if (note) {
+        note.hidden = false
+        note.innerHTML = 'เข้าสู่ระบบแล้ว — แสดงชื่อเครื่อง ผู้ใช้ และ IP ครบ'
+      }
+      $('byDevice').innerHTML = devices.length
+        ? devices.map(r => {
+            const models = (r.models || []).map(m => `${m.alias || m.model}${m.hasKey ? '' : ' (no key)'}`).join(' · ')
+            const host = r.hostname || r.deviceId || '—'
+            const user = r.username || '—'
+            const ip = r.lastIp || '—'
+            return `<tr>
+              <td><strong>${esc(host)}</strong><div class="models">${esc(user)} · ${esc(r.platform || '')} · v${esc(r.appVersion || '?')}</div></td>
+              <td class="num">${esc(ip)}</td>
+              <td class="num">${num(r.turns)}</td>
+              <td class="num">${money(r.costUsd)}</td>
+              <td class="models">${esc(models || '—')}</td>
+            </tr>`
+          }).join('')
+        : emptyRow(5, 'ยังไม่มีเครื่องรายงาน', 'เปิด AgentKid แล้วระบบจะส่ง inventory')
+    }
+
+    function showLogin(){
+      $('loginGate').hidden = false
+      $('monitorApp').hidden = true
+      $('logoutBtn').hidden = true
+      $('conn').textContent = 'login'
+      $('dot').classList.remove('on')
+    }
+
+    function showApp(){
+      $('loginGate').hidden = true
+      $('monitorApp').hidden = false
+      $('logoutBtn').hidden = false
+    }
+
+    function startMonitor(){
+      if (started) return
+      started = true
+      showApp()
+      controlAuthed = true
+      fetch('/api/summary',{credentials:'same-origin'}).then(r=>{
+        if(r.status===401){ started=false; showLogin(); return null }
+        return r.json()
+      }).then(j=>{ if(j) renderSummary(j) }).catch(()=>{})
+      void bootstrapFeed()
+      connect()
+    }
+
+    function connect(){
+      const proto=location.protocol==='https:'?'wss':'ws'
+      const ws=new WebSocket(`${proto}://${location.host}/ws`)
+      ws.onopen=()=>{$('dot').classList.add('on');$('conn').textContent='live'}
+      ws.onclose=()=>{
+        $('dot').classList.remove('on')
+        $('conn').textContent='reconnect…'
+        if(controlAuthed) setTimeout(connect,1500)
+      }
+      ws.onerror=()=>ws.close()
+      ws.onmessage=(msg)=>{
+        try{
+          const data=JSON.parse(msg.data)
+          if(data.type==='hello'){
+            if(data.auth===false){ started=false; controlAuthed=false; showLogin(); return }
+            if(data.summary) renderSummary(data.summary)
+            if(Array.isArray(data.events)&&data.events.length) loadFeedEvents(data.events)
+          }else if(data.type==='summary'){
+            renderSummary(data.summary)
+          }else if(data.type==='event'){
+            prependEvent(data.event)
+          }
+        }catch{}
+      }
+    }
+
+    async function boot(){
+      const ok = await refreshAuth()
+      if(!ok){ showLogin(); return }
+      startMonitor()
+    }
+
+    $('loginBtn').onclick = async () => {
+      $('loginErr').textContent = ''
+      const password = $('loginPassword').value
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        $('loginErr').textContent = j.error || 'รหัสผ่านไม่ถูกต้อง'
+        return
+      }
+      if (j.policyToken) localStorage.setItem('ak_policy_token', j.policyToken)
+      controlAuthed = true
+      startMonitor()
+    }
+    $('loginPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('loginBtn').click()
+    })
+    $('logoutBtn').onclick = async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+      localStorage.removeItem('ak_policy_token')
+      location.reload()
+    }
+
+    ensureFeedMode(false)
+    void boot()
+    setInterval(() => { if (controlAuthed) refreshAuth() }, 30000)
+    setInterval(() => { if (controlAuthed) refreshPendingRows() }, 15000)
+  </script>
+</body>
+</html>
